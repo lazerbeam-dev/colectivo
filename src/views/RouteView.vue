@@ -99,15 +99,15 @@
 
     <div class="reviewInfo">
       <button class="likeButton" :class="{ active: liked }" @click="vote(!liked, false)" :title="$t('like')">
-        <img class="likeImg" src="https://cdn-icons-png.flaticon.com/512/2087/2087973.png" alt="like" />
+        <img class="likeImg" src="../assets/thumbs-up.svg" alt="like" />
         <span class="count">{{ likes.length || '' }}</span>
       </button>
       <button class="likeButton dislikeButton" :class="{ activeDislike: disliked }" @click="vote(false, !disliked)" :title="$t('dislike')">
-        <img class="likeImg" src="https://cdn-icons-png.flaticon.com/512/2107/2107616.png" alt="dislike" />
+        <img class="likeImg" src="../assets/thumbs-down.svg" alt="dislike" />
         <span class="count">{{ dislikes.length || '' }}</span>
       </button>
       <button class="editButton" v-if="$store.state.signedInUser != null" @click="$emit('editRoute')" :title="$t('suggest_edit')">
-        <img class="likeImg" src="https://cdn-icons-png.flaticon.com/512/61/61456.png" alt="edit" />
+        <img class="likeImg" src="../assets/pencil.svg" alt="edit" />
       </button>
     </div>
 

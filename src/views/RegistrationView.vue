@@ -2,7 +2,7 @@
     <div class="modal">
         <img src="../assets/x.svg" @click="$emit('close')" class="closeButton">
         <br>
-        <img src="https://i.ibb.co/XjwhkdC/3.png" class="modalLogo">
+        <img src="../assets/wordmark.png" class="modalLogo">
 
         <h3>{{ $t('create_account')}}</h3>
 
@@ -24,6 +24,7 @@
             <br><span class="error" v-if="error">{{ error }}</span>
         </div>
 
+        <p class="privacyNote">{{ $t('signup_privacy') }} <a href="/privacy/" target="_blank">{{ $t('privacy') }}</a></p>
         <button type="submit" class="functionalButton giveMeSpace" @click="this.signUp()">{{$t('create_account')}}</button>
         <br>
         <span>{{ $t('already_account') }}<a href="#" class="internalLink"
@@ -100,3 +101,7 @@ export default {
     }
 }
 </script>
+
+<style>
+.privacyNote { font-size: 13px; color: #777; margin: 4px 0 0; }
+</style>

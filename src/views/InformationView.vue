@@ -27,6 +27,7 @@
             <p>
                 Know a route we're missing, or want to help map your town?
                 Write to <a href="mailto:hola@lasrutas.app">hola@lasrutas.app</a>.
+                <a href="/privacy/" target="_blank">{{ $t('privacy') }}</a>
             </p>
             </div>
         </div>

@@ -3,7 +3,7 @@
     <div id="floating-panel" class="center navbar">
       <div id="allDashboardContent">
         <div id="logoImage">
-          <img src="https://i.ibb.co/XjwhkdC/3.png" class="noPointers" id="logo">
+          <img src="../assets/wordmark.png" class="noPointers" id="logo">
         </div>
 
         <div id="minimizableContent">

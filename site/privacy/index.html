@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Las Rutas</title>
+<meta name="description" content="What Las Rutas collects and why.">
+<meta property="og:title" content="Las Rutas">
+<meta property="og:description" content="A map of Mexico's colectivo routes, for travellers.">
+<style>
+  :root { --ink: #222; --soft: #666; --teal: #158c8c; --line: #e6e2da; --paper: #fbfaf7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 22px 64px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 40px; }
+  .mark { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+  .mark a { color: inherit; text-decoration: none; }
+  ul { padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  .mark span { color: var(--teal); }
+  .lang { border: 0; background: none; color: var(--soft); font: inherit; font-size: 15px; cursor: pointer; padding: 4px; }
+  .lang:hover { color: var(--ink); }
+  h1 { font-size: 34px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 18px; }
+  h2 { font-size: 18px; margin: 36px 0 6px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 19px; color: #444; }
+  .stripe { height: 6px; border-radius: 3px; margin: 34px 0 6px;
+    background: linear-gradient(90deg, #E63946 0 14%, #F4801F 14% 28%, #E0A100 28% 42%, #2BA84A 42% 56%, #1E88E5 56% 70%, #8338EC 70% 84%, #455A64 84% 92%, #1A1A1A 92%); }
+  a { color: var(--teal); }
+  .open { display: inline-block; margin-top: 6px; padding: 10px 18px; border-radius: 8px; background: var(--teal);
+    color: #fff; text-decoration: none; font-weight: 600; }
+  .open:hover { background: #107272; }
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+  [lang="es"] .en, [lang="en"] .es { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark"><a href="/">Las <span>Rutas</span></a></div>
+    <button class="lang" onclick="flip()"><span class="en">Español</span><span class="es">English</span></button>
+  </header>
+
+  <div class="en">
+    <h1>Privacy</h1>
+    <p class="lede">You can use the map without an account. We collect as little as we can, and we never sell anything about you.</p>
+
+    <h2>If you only look at the map</h2>
+    <ul>
+      <li>We keep no record of who you are. We set no cookies and run no advertising or tracking.</li>
+      <li>We count visits with Cloudflare Web Analytics, which uses no cookies and does not identify you.</li>
+      <li>When you search for a place, the text you type and the area the map is showing go through our server to <a href="https://photon.komoot.io">Photon</a> (komoot) and <a href="https://nominatim.org">Nominatim</a> (OpenStreetMap). They see our server, not you.</li>
+      <li>Your browser loads map tiles from OpenStreetMap and road shapes from the OSRM demo server, so those services see your IP address, as with any website.</li>
+      <li>If you use "my location", it is sent to our server only to plan that trip, and is never stored.</li>
+    </ul>
+
+    <h2>If you make an account</h2>
+    <ul>
+      <li>We store your email address, your username and your password, which is hashed so that we cannot read it.</li>
+      <li>We store what you contribute (routes, fares, timetables, notices and confirmations), linked to your username, and the points you earn for it. Contributions that are accepted become part of the open route data.</li>
+      <li>We use your email only to run your account and, later, to let you know about the paid app. No newsletters unless you ask.</li>
+    </ul>
+
+    <h2>GPS recordings</h2>
+    <p>If you record a ride to map a route, the trace of points is sent to our server and kept so we can draw the route. It is not linked to your account. Only record a ride if you're happy for that trace to be kept.</p>
+
+    <h2>Where it lives</h2>
+    <p>Our server is with Hetzner in Helsinki, Finland. The website is served by Cloudflare. Backups are kept for 30 days.</p>
+
+    <h2>Your choices</h2>
+    <p>Write to <a href="mailto:hola@lasrutas.app">hola@lasrutas.app</a> to get a copy of your data, correct it, or delete your account. We'll answer within 30 days. Routes you added that were accepted stay on the map, without your name.</p>
+
+    <p style="color: var(--soft); font-size: 15px;">Last updated 12 December 2026.</p>
+  </div>
+
+  <div class="es">
+    <h1>Privacidad</h1>
+    <p class="lede">Puedes usar el mapa sin cuenta. Reunimos lo menos posible y nunca vendemos nada sobre ti.</p>
+
+    <h2>Si solo miras el mapa</h2>
+    <ul>
+      <li>No guardamos quién eres. No usamos cookies, ni publicidad, ni rastreo.</li>
+      <li>Contamos visitas con Cloudflare Web Analytics, que no usa cookies ni te identifica.</li>
+      <li>Cuando buscas un lugar, el texto que escribes y la zona que muestra el mapa pasan por nuestro servidor hacia <a href="https://photon.komoot.io">Photon</a> (komoot) y <a href="https://nominatim.org">Nominatim</a> (OpenStreetMap). Ellos ven nuestro servidor, no a ti.</li>
+      <li>Tu navegador carga los mosaicos del mapa desde OpenStreetMap y la forma de las calles desde el servidor de demostración de OSRM, así que esos servicios ven tu dirección IP, como con cualquier sitio web.</li>
+      <li>Si usas "mi ubicación", se envía a nuestro servidor solo para planear ese viaje y nunca se guarda.</li>
+    </ul>
+
+    <h2>Si creas una cuenta</h2>
+    <ul>
+      <li>Guardamos tu correo, tu nombre de usuario y tu contraseña, cifrada de forma que no la podemos leer.</li>
+      <li>Guardamos lo que aportas (rutas, tarifas, horarios, avisos y confirmaciones), ligado a tu nombre de usuario, y los puntos que ganas. Las aportaciones aceptadas pasan a formar parte de los datos abiertos de rutas.</li>
+      <li>Usamos tu correo solo para tu cuenta y, más adelante, para avisarte de la app de pago. Nada de boletines si no los pides.</li>
+    </ul>
+
+    <h2>Grabaciones GPS</h2>
+    <p>Si grabas un viaje para mapear una ruta, la serie de puntos se envía a nuestro servidor y se guarda para dibujar la ruta. No se liga a tu cuenta. Graba un viaje solo si te parece bien que se guarde.</p>
+
+    <h2>Dónde se guarda</h2>
+    <p>Nuestro servidor está con Hetzner en Helsinki, Finlandia. El sitio web lo sirve Cloudflare. Las copias de seguridad se guardan 30 días.</p>
+
+    <h2>Tus opciones</h2>
+    <p>Escribe a <a href="mailto:hola@lasrutas.app">hola@lasrutas.app</a> para pedir una copia de tus datos, corregirlos o borrar tu cuenta. Respondemos en 30 días. Las rutas que agregaste y fueron aceptadas se quedan en el mapa, sin tu nombre.</p>
+
+    <p style="color: var(--soft); font-size: 15px;">Última actualización: 12 de diciembre de 2026.</p>
+  </div>
+
+  <footer>
+    <a href="/" class="en">← Las Rutas</a><a href="/" class="es">← Las Rutas</a>
+  </footer>
+</main>
+<script>
+  const root = document.documentElement
+  const saved = localStorage.getItem('lang')
+  if (saved === 'es' || (!saved && navigator.language.startsWith('es'))) root.lang = 'es'
+  function flip() {
+    root.lang = root.lang === 'es' ? 'en' : 'es'
+    localStorage.setItem('lang', root.lang)
+  }
+</script>
+</body>
+</html>
