@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las Rutas: a map of Mexico's colectivos</title>
+<meta name="description" content="Where the colectivos go, where to catch them and what they cost. A route map for travellers in Mexico.">
+<meta property="og:title" content="Las Rutas">
+<meta property="og:description" content="A map of Mexico's colectivo routes, for travellers.">
+<style>
+  :root { --ink: #222; --soft: #666; --teal: #158c8c; --line: #e6e2da; --paper: #fbfaf7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 22px 64px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 40px; }
+  .mark { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+  .mark span { color: var(--teal); }
+  .lang { border: 0; background: none; color: var(--soft); font: inherit; font-size: 15px; cursor: pointer; padding: 4px; }
+  .lang:hover { color: var(--ink); }
+  h1 { font-size: 34px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 18px; }
+  h2 { font-size: 18px; margin: 36px 0 6px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 19px; color: #444; }
+  .stripe { height: 6px; border-radius: 3px; margin: 34px 0 6px;
+    background: linear-gradient(90deg, #E63946 0 14%, #F4801F 14% 28%, #E0A100 28% 42%, #2BA84A 42% 56%, #1E88E5 56% 70%, #8338EC 70% 84%, #455A64 84% 92%, #1A1A1A 92%); }
+  a { color: var(--teal); }
+  .open { display: inline-block; margin-top: 6px; padding: 10px 18px; border-radius: 8px; background: var(--teal);
+    color: #fff; text-decoration: none; font-weight: 600; }
+  .open:hover { background: #107272; }
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+  [lang="es"] .en, [lang="en"] .es { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">Las <span>Rutas</span></div>
+    <button class="lang" onclick="flip()"><span class="en">Español</span><span class="es">English</span></button>
+  </header>
+
+  <div class="en">
+    <h1>Mexico's colectivos, on a map.</h1>
+    <p class="lede">The vans and combis that run between towns, ruins, cenotes and beaches are the cheapest and best way to get around Mexico, and almost none of them are on any map. Locals already know where they go. Travellers usually have to ask around.</p>
+    <p>Las Rutas shows where each colectivo goes, where to wave it down, and roughly what it costs and how often it runs. It also plans trips that combine colectivos with ADO coaches and the Tren Maya.</p>
+    <p><a class="open" href="/map/">Open the map →</a></p>
+
+    <div class="stripe"></div>
+
+    <h2>The information is free</h2>
+    <p>Every route, stop, fare and timetable we collect is free to look at. The route data is built on OpenStreetMap and stays open, so anyone can use it.</p>
+
+    <h2>The app will cost about $5, once</h2>
+    <p>Eventually we'll charge a one-time fee of around US$5 for the app. No subscription. That money pays people on the ground to map routes and keeps the lights on. If you add routes or fill in missing details, you'll earn the app for free.</p>
+
+    <h2>Where we are</h2>
+    <p>We're starting with the Yucatán Peninsula and Chiapas: Cancún, Playa del Carmen, Tulum, Valladolid, Mérida, Bacalar, Chetumal, Palenque and San Cristóbal. The rest of Mexico comes next. The project began in San Cristóbal de las Casas in 2022 and is back.</p>
+
+    <h2>Get in touch</h2>
+    <p>Know a route we're missing, or want to help map your town? Write to <a href="mailto:hola@lasrutas.app">hola@lasrutas.app</a>.</p>
+  </div>
+
+  <div class="es">
+    <h1>Los colectivos de México, en un mapa.</h1>
+    <p class="lede">Las combis y vans que van entre pueblos, ruinas, cenotes y playas son la forma más barata y mejor de moverse por México, y casi ninguna aparece en ningún mapa. La gente local ya sabe a dónde van. Quien viaja normalmente tiene que preguntar.</p>
+    <p>Las Rutas muestra a dónde va cada colectivo, dónde pararlo, y más o menos cuánto cuesta y cada cuánto pasa. También planea viajes que combinan colectivos con autobuses ADO y el Tren Maya.</p>
+    <p><a class="open" href="/map/">Abrir el mapa →</a></p>
+
+    <div class="stripe"></div>
+
+    <h2>La información es gratis</h2>
+    <p>Todas las rutas, paradas, tarifas y horarios que reunimos se pueden consultar gratis. Los datos de las rutas se basan en OpenStreetMap y siguen siendo abiertos, para que cualquiera los pueda usar.</p>
+
+    <h2>La app costará unos $5 dólares, una sola vez</h2>
+    <p>Más adelante cobraremos un pago único de alrededor de US$5 por la app. Sin suscripción. Ese dinero paga a personas en el terreno para mapear rutas y mantiene todo funcionando. Si agregas rutas o completas datos que faltan, te ganas la app gratis.</p>
+
+    <h2>Dónde estamos</h2>
+    <p>Empezamos por la Península de Yucatán y Chiapas: Cancún, Playa del Carmen, Tulum, Valladolid, Mérida, Bacalar, Chetumal, Palenque y San Cristóbal. Después, el resto de México. El proyecto nació en San Cristóbal de las Casas en 2022 y ha vuelto.</p>
+
+    <h2>Contacto</h2>
+    <p>¿Conoces una ruta que nos falta o quieres ayudar a mapear tu pueblo? Escríbenos a <a href="mailto:hola@lasrutas.app">hola@lasrutas.app</a>.</p>
+  </div>
+
+  <footer>
+    <span class="en">Route data © OpenStreetMap contributors, available under the ODbL.</span>
+    <span class="es">Datos de rutas © colaboradores de OpenStreetMap, disponibles bajo la ODbL.</span>
+  </footer>
+</main>
+<script>
+  const root = document.documentElement
+  const saved = localStorage.getItem('lang')
+  if (saved === 'es' || (!saved && navigator.language.startsWith('es'))) root.lang = 'es'
+  function flip() {
+    root.lang = root.lang === 'es' ? 'en' : 'es'
+    localStorage.setItem('lang', root.lang)
+  }
+</script>
+</body>
+</html>

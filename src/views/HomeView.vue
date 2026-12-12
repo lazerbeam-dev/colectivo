@@ -2,58 +2,86 @@
   <div id="container">
     <div id="floating-panel" class="center navbar">
       <div id="allDashboardContent">
-        <div is="logoImage">
+        <div id="logoImage">
           <img src="https://i.ibb.co/XjwhkdC/3.png" class="noPointers" id="logo">
         </div>
 
         <div id="minimizableContent">
           <div id="dashboardContent">
             <div id="searchFunction">
-              <input id="goToLocationInput" @keyup.enter="goToLocation" class="center" :placeholder="$t('search_routes')">
+              <PlaceSearch ref="search" v-model="searchText" input-id="goToLocationInput" input-class="center"
+                :placeholder="$t('search_routes')" :routes="addRoute ? [] : routes" :with-routes="true"
+                :near="mapCentre" @select="item => searchSelect(item)" />
               <button id="goToLocationButton" :title="$t('search_routes')" class="functionalButton center marginRight"
-              @click="goToLocation()">
+              @click="$refs.search.submit()">
                 <img class="buttonImage" src="../assets/magnifying-glass.svg">
               </button>
             </div>
 
             <div id="dashboardButtons">
 
-              <div class="buttonCluster">
-                <button class="functionalButton marginRight" @mouseenter="this.showProfileDropdown = true"
-                  @mouseleave="this.showProfileDropdown = false" title="Profile"
-                  @click="this.showProfileDropdown = !this.showProfileDropdown">
+              <div class="menuCluster" @click.stop>
+                <button class="functionalButton marginRight" :title="$t('profile')"
+                  @click="showProfileDropdown = !showProfileDropdown; showFilterMenu = false">
                   <div id="profileButton">
-                    <img id="threeDotsButton" class="buttonImage" src="../assets/dots-three-vertical.svg"
-                      alt="profile" :title="$t('profile')">
-                    <div v-show="this.signedInUsername != null">{{ this.signedInUsername }} </div>
+                    <img id="threeDotsButton" class="buttonImage" src="../assets/dots-three-vertical.svg" alt="">
+                    <div v-show="signedInUsername != null">{{ signedInUsername }} </div>
                   </div>
-                  
-                    <div v-show="showProfileDropdown" class="dropdownContent">
-                      <div class="dropdownItem capitalize" v-show="this.signedInUsername == null"
-                        @click="showLogin = true; showRegistration = false">
-                        {{ $t('log_in') }}
-                      </div>
-                      <div class="dropdownItem capitalize" v-show="this.signedInUsername == null"
-                        @click="showRegistration = true; showLogin = false">
-                        {{ $t('create_account') }}
-                      </div>
-                      <div class="dropdownItem capitalize" v-show="this.signedInUsername != null" @click="this.signOutUser()">
-                        {{ $t('log_out') }}
-                      </div>
-                      <div class="dropdownItem capitalize" @click="this.showInformation = !this.showInformation">
-                        {{ $t('information') }}
-                      </div>
-                    </div>
                 </button>
+                <div v-show="showProfileDropdown" class="toolbarMenu" @click="showProfileDropdown = false">
+                  <template v-if="signedInUsername == null">
+                    <button class="menuItem" @click="showLogin = true; showRegistration = false">{{ $t('log_in') }}</button>
+                    <button class="menuItem" @click="showRegistration = true; showLogin = false">{{ $t('create_account') }}</button>
+                  </template>
+                  <template v-else>
+                    <div class="menuItem pointsItem" v-if="$store.state.me">
+                      {{ $t('points', { count: $store.state.me.points }) }}
+                    </div>
+                    <button class="menuItem" v-if="isAdmin" @click="showReview = true">
+                      {{ $t('review_queue') }} ({{ reviewItems.length }})
+                    </button>
+                    <button class="menuItem" @click="signOutUser()">{{ $t('log_out') }}</button>
+                  </template>
+                  <button class="menuItem" @click="showInformation = !showInformation">{{ $t('information') }}</button>
+                </div>
               </div>
-  
+
               <button v-if="signedInUsername != null" class="functionalButton marginRight" :title="$t('add_route')" @click="showAddRoute()">
                 <img class="buttonImage" src="../assets/plus.svg" alt="Add Route">
               </button>
-              
-    
+
+              <button class="functionalButton marginRight" :class="{ filterOn: showPlanner }" :title="$t('directions')" @click="togglePlanner()">
+                <img class="buttonImage" src="../assets/directions.svg" :alt="$t('directions')">
+              </button>
+
+              <div class="filterCluster" v-if="availableTags.length || availableModes.length > 1" @click.stop>
+                <button class="functionalButton marginRight" :class="{ filterOn: filterCount }" :title="$t('filter_routes')"
+                  @click="showFilterMenu = !showFilterMenu; showProfileDropdown = false">
+                  <img class="buttonImage" src="../assets/funnel-simple.svg" :alt="$t('filter_routes')">
+                  <span v-if="filterCount" class="filterCount">{{ filterCount }}</span>
+                </button>
+                <div v-show="showFilterMenu" class="toolbarMenu">
+                  <template v-if="availableModes.length > 1">
+                    <div class="filterHeading">{{ $t('filter_type') }}</div>
+                    <label v-for="m in availableModes" :key="m.key" class="filterItem">
+                      <input type="checkbox" :checked="activeModes.includes(m.key)" @change="toggleIn(activeModes, m.key)">
+                      <span class="modeSwatch" :class="{ rail: m.rail }" :style="{ background: m.colour || rainbowSwatch }"></span>
+                      {{ m.icon }} {{ lang.startsWith('es') ? m.es : m.en }}
+                    </label>
+                  </template>
+                  <template v-if="availableTags.length">
+                    <div class="filterHeading">{{ $t('tags') }}</div>
+                    <label v-for="t in availableTags" :key="t.key" class="filterItem">
+                      <input type="checkbox" :checked="activeTags.includes(t.key)" @change="toggleIn(activeTags, t.key)">
+                      {{ t.icon }} {{ tagLabel(t.key, lang) }}
+                    </label>
+                  </template>
+                  <button v-if="filterCount" class="clearFilter" @click="clearTags()">{{ $t('show_all') }}</button>
+                </div>
+              </div>
+
               <button class="functionalButton marginRight" :title="$t('select_language')">
-                <select id="languageSelect" ref="languageSelectElem" @change="this.languageChange($refs.languageSelectElem)">
+                <select id="languageSelect" ref="languageSelectElem" @change="languageChange($refs.languageSelectElem)">
                   <option value="es">ES</option>
                   <option value="en">EN</option>
                 </select>
@@ -61,127 +89,173 @@
             </div>
 
           </div>
-      
+
         </div>
-        <button class="functionalButton minimize" :title="$t('minimize')" v-show="this.minimized == false" @click="this.toggleMinimize()">
+        <button class="functionalButton minimize" :title="$t('minimize')" v-show="minimized == false" @click="toggleMinimize()">
           <img class="buttonImage" src="../assets/arrow-line-left.svg">
         </button>
 
-        <button class="functionalButton minimize" :title="$t('maximize')" v-show="this.minimized == true" @click="this.toggleMinimize()">
+        <button class="functionalButton minimize" :title="$t('maximize')" v-show="minimized == true" @click="toggleMinimize()">
           <img class="buttonImage" src="../assets/arrow-line-right.svg">
-        </button>   
+        </button>
 
-      
       </div>
-      <div v-show="this.addRoute">
-        <AddRouteView @initDirections="x => this.initDirections(x)" @removeWaypointAtIndex="" @goToLocation="x => this.goToPoint(x)" @directions="this.findDirections()" @clickmode="x => this.clickmode = x" ref="addRoute">
+      <PlanView v-if="showPlanner" ref="planView" :routes="routes" :near="mapCentre" @ends="ends => planTrip(ends)" @pick="end => pickForPlan(end)"></PlanView>
+      <div v-show="addRoute" class="editorScroll">
+        <AddRouteView ref="addRoute"
+          @initDirections="x => initDirections(x)"
+          @removeWaypointAtIndex="i => removeWaypoint(i)"
+          @directions="findDirections()"
+          @clickmode="x => clickmode = x"
+          @stopEditing="stopEditing()">
         </AddRouteView>
-      </div>   
+      </div>
     </div>
 
-    <div>                                                  
+    <div>
       <div v-if="showLogin">
         <Teleport to="body">
           <LoginView @goToRegistration="showLogin = false; showRegistration = true" @close="showLogin = false"
-            @signInUser="this.signInUser()">
+            @signInUser="signInUser()">
           </LoginView>
         </Teleport>
       </div>
       <div v-if="showRegistration">
         <Teleport to="body">
-          <RegistrationView @signInUser="this.signInUser()"
-            @goLogin="this.showRegistration = false; this.showLogin = true" @close="showRegistration = false">
+          <RegistrationView @signInUser="signInUser()"
+            @goLogin="showRegistration = false; showLogin = true" @close="showRegistration = false">
           </RegistrationView>
         </Teleport>
       </div>
       <div v-if="showInformation">
         <Teleport to="body">
-          <InformationView @signInUser="this.signInUser()" @close="showInformation = false">
+          <InformationView @signInUser="signInUser()" @close="showInformation = false">
           </InformationView>
         </Teleport>
       </div>
-      <div id="routeViewDiv" style="display: none;"></div>
     </div>
-    <div id="map" style="height: 94%; position: inherit !important" />
-    <div id="warnings-panel" />
+
+    <div id="map" ref="mapEl"></div>
+
+    <div v-if="mapMessage" class="mapMessage">{{ mapMessage }}</div>
+
+    <!-- directions: the trips found -->
+    <div v-if="showPlanner && (trips || planLoading || planReason)" class="sheet tripSheet">
+      <button class="sheetClose" @click="togglePlanner()" aria-label="close">×</button>
+      <p v-if="planLoading" class="tripNote">{{ $t('finding_route') }}</p>
+      <p v-else-if="planReason" class="tripNote">{{ $t('plan_' + planReason) }}</p>
+      <template v-else>
+        <button v-for="(t, i) in trips" :key="i" class="tripSummary" :class="{ on: i === tripIndex }" @click="chooseTrip(i)">
+          <span class="tripTime">~{{ formatMinutes(t.minutes) }}</span>
+          <span class="tripRides">
+            <span v-for="(l, j) in t.legs.filter(l => l.type === 'ride')" :key="j" class="tripChip" :style="{ borderColor: l.colour }">
+              {{ shortName(l.routeName) }}
+            </span>
+            <span v-if="!t.legs.some(l => l.type === 'ride')" class="tripChip">🚶 {{ $t('walk') }}</span>
+            <span v-if="t.legs.some(l => l.type === 'taxi')" class="tripChip taxiChip">🚕 {{ $t('taxi') }}</span>
+          </span>
+          <span class="tripChanges" v-if="t.changes > 0">{{ $t('changes', { count: t.changes }) }}</span>
+        </button>
+        <ol class="tripSteps" v-if="trips[tripIndex]">
+          <li v-for="(l, j) in trips[tripIndex].legs" :key="j" @click="focusLeg(l)" :class="l.type">
+            <template v-if="l.type === 'walk'">
+              🚶 {{ $t('walk_for', { metres: l.metres, minutes: l.minutes }) }}<span v-if="j === trips[tripIndex].legs.length - 1"> {{ $t('to_destination') }}</span>
+            </template>
+            <template v-else-if="l.type === 'taxi'">
+              🚕 {{ $t('taxi_for', { km: (l.metres / 1000).toFixed(1), minutes: l.minutes }) }}<span v-if="j === trips[tripIndex].legs.length - 1"> {{ $t('to_destination') }}</span><span v-else> {{ $t('to_the_station') }}</span>
+            </template>
+            <template v-else>
+              <div class="rideHead"><span class="swatch" :style="{ background: l.colour }"></span> <b>{{ l.routeName }}</b></div>
+              <div>{{ $t('towards') }} {{ l.towards }}</div>
+              <div class="rideSub">{{ l.boardStop ? $t('board_at', { stop: l.boardStop }) : $t(l.stopsOnly ? 'board_at_station' : 'wave_it_down') }} · {{ l.waitMinutes >= 90 ? $t('few_a_day') : $t('wait_about', { minutes: l.waitMinutes }) }}</div>
+              <div class="rideSub">{{ $t('ride_for', { km: (l.metres / 1000).toFixed(1), minutes: l.minutes }) }}{{ l.alightStop ? ', ' + $t('get_off_at', { stop: l.alightStop }) : '' }}</div>
+            </template>
+          </li>
+        </ol>
+        <p class="tripNote">{{ $t('times_are_estimates') }}</p>
+      </template>
+    </div>
+
+    <!-- moderators: everything waiting for a decision -->
+    <div v-if="showReview" class="sheet chooser">
+      <button class="sheetClose" @click="showReview = false" aria-label="close">×</button>
+      <p class="chooserTitle">{{ $t('review_queue') }}</p>
+      <p v-if="!reviewItems.length" class="reviewEmpty">{{ $t('nothing_to_review') }}</p>
+      <button v-for="item in reviewItems" :key="item.id" class="chooserItem" @click="openReviewItem(item)">
+        <span class="swatch" :style="{ background: item.route?.colour }"></span>
+        <span><b>{{ item.what }}</b> · {{ item.route ? routeLabel(item.route) : '?' }}</span>
+      </button>
+    </div>
+
+    <!-- several routes share the street that was tapped -->
+    <div v-if="chooser" class="sheet chooser">
+      <button class="sheetClose" @click="chooser = null" aria-label="close">×</button>
+      <p class="chooserTitle">{{ $t('which_route') }}</p>
+      <button v-for="r in chooser" :key="r._id" class="chooserItem" @click="chooseRoute(r)">
+        <span class="swatch" :style="{ background: r.colour }"></span>
+        <span>{{ routeLabel(r) }}</span>
+      </button>
+    </div>
   </div>
-  <RouteView @updateRoute="(info) => this.updateRoute(info)" @editRoute="this.editRoute()" @goLogin="this.showLogin = true" ref="routeViewPanel"></RouteView>
+  <RouteView @editRoute="editRoute()" @goLogin="showLogin = true" @close="routeMap.clearSelection()" ref="routeViewPanel"></RouteView>
 </template>
 
 <script>
-// import { Loader } from 'google-maps'
-import { Loader } from '@googlemaps/js-api-loader';
-import { Geolocation } from '@capacitor/geolocation'
-import { BackgroundTask } from '@robingenz/capacitor-background-task';
-import { App } from '@capacitor/app';
-import store from '@/store';
-import RouteView from './RouteView.vue';
-import RouteEditView from './RouteEditView.vue'
-import router from '@/router';
-import LoginView from './LoginView.vue';
-import RegistrationView from './RegistrationView.vue';
+import { toRaw } from 'vue'
+import store from '@/store'
 import i18next from 'i18next'
 import axios from 'axios'
-import InformationView from './InformationView.vue';
-import AddRouteView from './AddRouteView.vue';
-import { toRaw } from 'vue';
+import RouteView from './RouteView.vue'
+import LoginView from './LoginView.vue'
+import RegistrationView from './RegistrationView.vue'
+import InformationView from './InformationView.vue'
+import AddRouteView from './AddRouteView.vue'
+import PlanView from './PlanView.vue'
+import PlaceSearch from '@/components/PlaceSearch.vue'
+import RouteMap, { routeLabel } from '@/map/routeMap'
+import { TAGS, tagLabel } from '@/tags'
+import modesData from '@/modes.json'
+import { formatFare } from '@/currency'
+import { routeThrough, waypointInsertIndex, simplify } from '@/map/osrm'
+import { Geolocation } from '@capacitor/geolocation'
+
 export default {
   name: 'Home',
   components: {
     RouteView,
     LoginView,
     RegistrationView,
-    RouteEditView,
     InformationView,
-    AddRouteView
-},
+    AddRouteView,
+    PlanView,
+    PlaceSearch
+  },
   data() {
     return {
       routes: [],
-      taskId: null,
-      points: [],
-      returnPoints: [],
-      polyline: [],
-      overview_polyline: null,
-      return_overview_polyline: null,
-      polylines: [],
-      overlays: [],
-      markers: [],
-      mode: 0,
-      mapLocal: '',
-      currentHighlightedRoute: null,
-      currentHighlightedReturn: null,
-      greenMarker: null,
-      redMarker: null,
-      directionsRendererLocal: null,
-      currentEditId: null,
-      confirmedStartLocation: null,
-      confirmedEndLocation: null,
-      infoPanelLocal: null,
-      directionsRendered: null,
-      userIp: null,
-      locationInterval: null,
-      currentRouteTrackLine: null,
-      initialized: false,
-      showingRoutes: true,
-      editingDirections: false,
-      standardRouteOpacity: 1,
-      followPoints: [],
-      debugIterator: 0,
-      // editingReturn: false,
-      myIp: 'https://www.rutascolectivos.info',
-      windowHtml: null,
-      google: null,
-      maps: null,
-      pollingForLocation: null,
-      following: false,
+      activeTags: [],
+      activeModes: [],
+      showFilterMenu: false,
+      showReview: false,
+      showPlanner: false,
+      trips: null,
+      tripIndex: 0,
+      planLoading: false,
+      planReason: null,
+      lang: 'en',
+      chooser: null,
+      mapMessage: null,
+      searchText: '',
       showLogin: false,
       showRegistration: false,
-      showRouteDetails: false,
       showProfileDropdown: false,
       showInformation: false,
-      showRouteEdit: false,
       signedInUsername: null,
+      minimized: false,
+      addRoute: false,
+      clickmode: 'normal',
+      routeEditing: null,
+      // floating panel dragging
       active: false,
       currentX: null,
       currentY: null,
@@ -189,936 +263,734 @@ export default {
       initialY: null,
       xOffset: 0,
       yOffset: 0,
-      dragItem: null,
-      dragContainer: null,
-      minimized: false,
-      addRoute: false,
-      clickmode: "normal",
-      startLocation: null,
-      endLocation: null,
-      waypoints: [],
-      directions: null,
-      routeEditing: null
     }
   },
-  async mounted() {
+  created() {
+    // Leaflet objects must stay out of Vue's reactivity, so they live here
+    // rather than in data()
+    this.routeMap = null
+    this.startMarker = null
+    this.endMarker = null
+    this.waypointMarkers = []
+    this.draftColour = null
+  },
+  mounted() {
     store.dispatch('initialiseStore')
-    if (process.env.NODE_ENV === 'development') {
-      this.myIp = 'http://localhost:8000'
-    }
     this.tokenLogin()
-    const loader = new Loader({
-      apiKey: "AIzaSyBexCyJAH6Wnlu35vWiN3d1DtB9_RNBlC0",
-      version: "weekly",
-      libraries: ["places"]
-    });
 
-    // App.addListener('appStateChange', async ({ isActive }) => {
-    //   if (isActive) {
-    //     return
-    //   }
-    //   //now app is not active
-    //   if (this.following) {
-    //     console.log(this.following)
-    //     this.startBackgroundTask()
-    //   }
-    // });
+    this.dragItem = document.querySelector('#floating-panel')
+    const container = document.querySelector('#container')
+    container.addEventListener('touchstart', this.dragStart, false)
+    container.addEventListener('touchend', this.dragEnd, false)
+    container.addEventListener('touchmove', this.drag, false)
+    container.addEventListener('mousedown', this.dragStart, false)
+    container.addEventListener('mouseup', this.dragEnd, false)
+    container.addEventListener('mousemove', this.drag, false)
 
-    this.dragItem = document.querySelector("#floating-panel");
-    this.container = document.querySelector("#container");
-
-    this.container.addEventListener("touchstart", this.dragStart, false);
-    this.container.addEventListener("touchend", this.dragEnd, false);
-    this.container.addEventListener("touchmove", this.drag, false);
-
-    if (window.innerWidth >= 480) {
-      this.container.addEventListener("touchstart", this.dragStart, false);
-      this.container.addEventListener("touchend", this.dragEnd, false);
-      this.container.addEventListener("touchmove", this.drag, false);
-    }
-
-    this.container.addEventListener("mousedown", this.dragStart, false);
-    this.container.addEventListener("mouseup", this.dragEnd, false);
-    this.container.addEventListener("mousemove", this.drag, false);
-
-    this.google = await loader.load()
-    this.initMap()
+    this.routeMap = new RouteMap(this.$refs.mapEl, {
+      onSelect: route => this.showRoute(route),
+      onChoose: routes => { this.chooser = routes },
+      onClear: () => { this.$refs.routeViewPanel.hide(); this.chooser = null },
+      onMapClick: latlng => this.onEditClick(latlng),
+    })
+    this.routeMap.insets = () => ({
+      top: (document.querySelector('#floating-panel')?.getBoundingClientRect().bottom ?? 80) + 15,
+      bottom: Math.round(window.innerHeight * 0.45) + 15,
+    })
+    this.setInitialLanguage()
+    this.loadRoutes()
+    this.onSessionExpired = () => { this.signedInUsername = null; this.showLogin = true }
+    window.addEventListener('session-expired', this.onSessionExpired)
+    this.closeFilterMenu = () => { this.showFilterMenu = false; this.showProfileDropdown = false }
+    window.addEventListener('click', this.closeFilterMenu)
+  },
+  beforeUnmount() {
+    window.removeEventListener('session-expired', this.onSessionExpired)
+    window.removeEventListener('click', this.closeFilterMenu)
+    this.routeMap?.destroy()
+  },
+  computed: {
+    isAdmin() {
+      return this.$store.state.signedInUser?.role === 'admin'
+    },
+    // pending suggestions + safety notes waiting for review or re-confirmation
+    reviewItems() {
+      if (!this.isAdmin) return []
+      const byId = id => this.routes.find(r => r._id === id)
+      const now = new Date().toISOString()
+      const suggestions = this.$store.state.suggestions.map(s => ({
+        id: s._id, route: byId(s.routeId), what: `${this.$t(s.field === 'frequency' ? 'every' : s.field === 'hours' ? 'hours' : 'price')}: ${this.formatSuggestion(s)}`,
+      }))
+      const notes = this.$store.state.advisories
+        .filter(a => a.status === 'pending' || a.expiresAt <= now)
+        .map(a => ({ id: a._id, route: byId(a.routeId), what: `⚠️ ${a.status === 'pending' ? this.$t('awaiting_review') : this.$t('expired')}` }))
+      return [...suggestions, ...notes]
+    },
+    // only offer tags that some route actually has
+    // route types present in the data, in the order modes.json lists them
+    availableModes() {
+      const present = new Set(this.routes.map(r => r.mode || 'colectivo'))
+      return Object.entries(modesData.modes).filter(([k]) => present.has(k)).map(([key, m]) => ({ key, ...m }))
+    },
+    filterCount() {
+      return this.activeTags.length + this.activeModes.length
+    },
+    rainbowSwatch() {
+      return `linear-gradient(90deg, ${modesData.rainbow.join(', ')})`
+    },
+    availableTags() {
+      return TAGS.filter(t => this.routes.some(r => r.tags?.includes(t.key)))
+    },
   },
   methods: {
-    async startBackgroundTask() {
-      // console.log('start background task ->')
-      // console.log(this.following)
-      // this.taskId = await BackgroundTask.beforeExit(async () => {
-      //   // BackgroundTask.finish({ taskId });
-      //   var toplus = 0
-      //   this.pollingForLocation = setTimeout(async () => {
-      //     const position = await Geolocation.getCurrentPosition()
-      //     const pos = {
-      //       lat: position.coords.latitude + toplus,
-      //       lng: position.coords.longitude + toplus
-      //     }
-      //     placeNewMarker(pos)
-      //     toplus++
-      //     console.log(pos)
-      //   }, 5000)
-
-      // });
-      //console.log(taskId)
-    },
-    initDirections(dir){
-      if(dir != null){
-        console.log(dir.start)
-        this.setStartLocation({ lat: dir.start[0], lng: dir.start[1]})
-        this.setEndLocation({ lat: dir.end[0], lng: dir.end[1]})
+    routeLabel,
+    tagLabel,
+    // ---------- directions ----------
+    togglePlanner() {
+      this.showPlanner = !this.showPlanner
+      this.trips = null
+      this.planReason = null
+      this.routeMap.clearTrip()
+      this.routeMap.planning = this.showPlanner
+      if (this.showPlanner) {
+        if (this.addRoute) { this.addRoute = false; this.stopEditing() }
+        this.routeMap.clearSelection()
       }
-      this.addDirectionsClickEvents()
-     
     },
-    toggleMinimize(){
-      var mini = document.getElementById("minimizableContent");
-      mini.classList.toggle("mini")
-      this.minimized = !this.minimized
+    pickForPlan(end) {
+      this.routeMap.pick(end ? latlng => this.$refs.planView.picked(latlng) : null)
     },
-    generateBoundsFromMarkers(){
-      let bounds  = new google.maps.LatLngBounds();
-      let boundsMarkers = [];
-      boundsMarkers.push(this.startLocation);
-      boundsMarkers.push(this.endLocation);
-      for (let i = 0; i < boundsMarkers.length; i++) {
-        const marker = boundsMarkers[i];
-        console.log(i)
-        bounds.extend(new google.maps.LatLng(marker.position.lat(), marker.position.lng()));
-      }
-      return bounds;
-    },
-    dragStart(e) {
-      if (e.target === this.dragItem) {
-        this.active = true;
-      }
-      else{
+    async planTrip({ from, to }) {
+      this.routeMap.showEnds(from, to)
+      if (!from || !to) {
+        // only one end so far: show it, so the other can be picked nearby
+        const one = from || to
+        if (one) this.routeMap.goTo(one, 14)
         return
       }
-      if (e.type === "touchstart") {
-        this.initialX = e.touches[0].clientX - this.xOffset;
-        this.initialY = e.touches[0].clientY - this.yOffset;
-      } else {
-        this.initialX = e.clientX - this.xOffset;
-        this.initialY = e.clientY - this.yOffset;
+      this.planLoading = true
+      this.planReason = null
+      try {
+        const res = await axios.get(`${this.$store.state.serverUrl}/plan`, { params: { from: from.join(','), to: to.join(',') } })
+        this.trips = res.data.trips
+        this.planReason = res.data.reason
+        this.tripIndex = 0
+        this.planEnds = { from, to }
+        this.routeMap.showTrip(this.trips[0], from, to)
+      } catch (e) {
+        this.planReason = 'failed'
+      } finally {
+        this.planLoading = false
       }
     },
-
-    dragEnd(e) {
-      this.initialX = this.currentX;
-      this.initialY = this.currentY;
-
-      this.active = false;
+    chooseTrip(i) {
+      this.tripIndex = i
+      this.routeMap.showTrip(this.trips[i], this.planEnds.from, this.planEnds.to)
     },
-
-    drag(e) {
-      if (this.active) {
-
-        e.preventDefault();
-
-        if (e.type === "touchmove") {
-          this.currentX = e.touches[0].clientX - this.initialX;
-          this.currentY = e.touches[0].clientY - this.initialY;
-        } else {
-          this.currentX = e.clientX - this.initialX;
-          this.currentY = e.clientY - this.initialY;
-        }
-
-        this.xOffset = this.currentX;
-        this.yOffset = this.currentY;
-
-        this.setTranslate(this.currentX, this.currentY, this.dragItem);
+    focusLeg(leg) {
+      this.routeMap.focus(leg.type === 'ride' ? leg.points : [leg.from, leg.to])
+    },
+    formatMinutes(m) {
+      return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`
+    },
+    shortName(name) {
+      // "CL05 Centro 30 ⇄ Cristo Rey" -> "CL05"; "Tulum ⇄ Cobá" stays
+      const m = name.match(/^(CL\d+|R\d{2,4})\b/)
+      return m ? m[1] : name.replace(/\s*\(.*\)$/, '')
+    },
+    formatSuggestion(s) {
+      if (s.field === 'price') return formatFare(s.value, this.routes.find(r => r._id === s.routeId), i18next.language)
+      if (s.field === 'hours') return `${s.value.start} – ${s.value.end}`
+      return `${s.value} min`
+    },
+    openReviewItem(item) {
+      this.showReview = false
+      if (item.route) this.routeMap.select(toRaw(item.route))
+    },
+    toggleIn(list, key) {
+      const i = list.indexOf(key)
+      if (i >= 0) list.splice(i, 1)
+      else list.push(key)
+      this.applyTagFilter()
+    },
+    clearTags() {
+      this.activeTags = []
+      this.activeModes = []
+      this.showFilterMenu = false
+      this.applyTagFilter()
+    },
+    applyTagFilter() {
+      const tags = [...this.activeTags]
+      const modes = [...this.activeModes]
+      // a route shows if it's one of the chosen types AND has any chosen tag
+      const keep = r => (!modes.length || modes.includes(r.mode || 'colectivo'))
+        && (!tags.length || tags.some(k => r.tags?.includes(k)))
+      this.routeMap.setFilter(tags.length || modes.length ? keep : null)
+      if (tags.length || modes.length) this.routeMap.fitVisible()
+    },
+    // Open where the user is, if that's near any of our routes; otherwise
+    // stay on the tourist corridor. Silently does nothing if location is
+    // refused or unavailable.
+    async locateUser() {
+      try {
+        const pos = await Geolocation.getCurrentPosition({ timeout: 8000, maximumAge: 10 * 60 * 1000 })
+        const here = [pos.coords.latitude, pos.coords.longitude]
+        this.routeMap.showLocation(here)
+        if (this.routeMap.distanceToRoutes(here) < 25000) this.routeMap.goTo(here, 14)
+      } catch (e) {
+        console.log('no location:', e.message ?? e)
       }
     },
-    setTranslate(xPos, yPos, el) {
-      el.style.transform = "translate3d(" + xPos + "px, " + yPos + "px, 0)";
-    },
-    editRoute() {
-      this.$refs.addRoute.populateInfo(this.routeEditing)
-      this.addRoute = true
-    },
-    tokenLogin() {
-      var serverUrl = this.$store.state.serverUrl;
-      var tokey = localStorage.getItem("loginToken");
-      var fullUrl = serverUrl + '/signIn';
-
-      axios.post(fullUrl, {
-        email: this.email, password: this.password, token: tokey,
-      }).then(x => {
-        this.error = null
-        this.$store.commit("setSignedInUser", x.data)
-        this.signInUser()
-        //if()
-      }).catch(error => {
-        console.log(error)
-      })
-    },
-    dragged(e) {
-    },
-    signInUser() {
-      this.signedInUsername = this.$store.state.signedInUser.username
-    },
-    signOutUser() {
-      this.$store.commit("signOutUser")
-      this.signedInUsername = null
-      console.log(this.$store.state.signedInUser)
-    },
-    setStartLocation(newLoc){
-      if(this.startLocation == null){
-                this.startLocation = this.placeNewMarker(newLoc, "green")
-                this.google.maps.event.addListener(this.startLocation, 'dragend', (event) => {
-                  this.$store.commit('setStartLocation', event.latLng)
-                })
-              }
-              else{
-                this.startLocation.setPosition(newLoc)
-              }
-              this.$store.commit("setStartLocation", this.startLocation.position)
-    },
-    setEndLocation(newLoc){
-      if(this.endLocation == null){
-                this.endLocation = this.placeNewMarker(newLoc, "red")
-                this.google.maps.event.addListener(this.endLocation, 'dragend', (event) => {
-                    this.$store.commit('setEndLocation', event.latLng)
-                })
-              }
-              else{
-                this.endLocation.setPosition(newLoc)
-              }
-              this.$store.commit("setEndLocation", this.endLocation.position)
-    },
-    addDirectionsClickEvents() {
-      this.google.maps.event.clearListeners(this.mapLocal, 'click');
-        this.google.maps.event.addListener(this.mapLocal, 'click', (clickEvent) => {
-        console.log(this.clickmode)
-          switch(this.clickmode){
-            case "normal":
-              break;
-            case "addStart":
-              this.setStartLocation(clickEvent.latLng)
-              break;
-            case "addEnd":
-              this.setEndLocation(clickEvent.latLng)
-              break;
-            case "addWaypoint":
-              let mark = this.placeNewMarker(clickEvent.latLng, "blue")
-              let waypointIndex = this.waypoints.length;
-              this.google.maps.event.addListener(mark, 'dragend', (event) => {
-                console.log(event.latLng.lat(), event.latLng.lng())
-                console.log(toRaw(event.latLng))
-                let ltlng = {lat:event.latLng.lat(), lng: event.latLng.lng()}
-                  this.$store.commit('setWaypointLocation', { waypointIndex, ltlng } )
-              })
-              this.waypoints.push(mark);
-              this.$store.commit("addWaypointLocation", mark)
-              break;
-          }
-        
-      })
-    },
-    showAddRoute() {
-      if (this.actionRequiresLogin() == true) {
-        this.addRoute = !this.addRoute
-        if(this.addRoute){
-          this.$refs.addRoute.initCreateRoute()
-        }
+    // ---------- routes ----------
+    async loadRoutes() {
+      try {
+        const res = await axios.get(this.$store.state.serverUrl + '/getRoutes')
+        this.routes = res.data
+        this.routeMap.setRoutes(toRaw(this.routes))
+        // start on the tourist corridor if we have it, else everything
+        const hasTourist = this.routes.some(r => r.tourist)
+        this.routeMap.fitRoutes(r => !hasTourist || r.tourist)
+        this.mapMessage = null
+        this.$store.dispatch('loadAdvisories')
+        this.locateUser()
+      } catch (e) {
+        console.log(e)
+        this.mapMessage = "Couldn't load routes - is the server running?"
       }
     },
-    populateInfo(route) {
-      console.log(route)
+    flashMessage(text) {
+      this.mapMessage = text
+      clearTimeout(this.messageTimer)
+      this.messageTimer = setTimeout(() => { this.mapMessage = null }, 3000)
+    },
+    showRoute(route) {
+      this.chooser = null
       this.routeEditing = route
       this.$refs.routeViewPanel.populateInfo(route)
     },
-    stopBackgroundTask() {
-      console.log('stop background task')
-      BackgroundTask.finish({ taskId: this.taskId });
-      this.taskId = null
+    chooseRoute(route) {
+      this.chooser = null
+      this.routeMap.select(toRaw(route))
     },
-    createGPSPoints() {
-
+    mapCentre() {
+      const c = this.routeMap?.map.getCenter()
+      return c ? [c.lat, c.lng] : null
     },
-    addAnotherRoute(button) {
-      document.getElementById('routeInputPhase').value = 0
-      document.getElementById('confirmButtonTop').style.display = 'block'
-      document.getElementById(button.style.display = 'none')
-      this.setInstructionText(0)
-      this.points = []
-      this.returnPoints = []
-    },
-    // collectivo = <div><h2 id="routeTitle" value="#title"></h2><p value="#contents"></p></div>
-    showHideRoutes() {
-      if (this.showingRoutes) {
-        this.polylines.forEach(x => x.setMap(null))
-        this.showingRoutes = false
-      } else {
-        this.drawRoutes()
-        this.showingRoutes = true
+    searchSelect(item) {
+      if (item.type === 'text') return this.search()
+      if (item.type === 'route') return this.routeMap.select(toRaw(item.route))
+      if (item.type === 'location') {
+        this.routeMap.showLocation(item.latlng)
+        return this.routeMap.goTo(item.latlng, 15)
       }
+      if (item.type === 'stop' && !this.addRoute) this.routeMap.select(toRaw(item.route), { fit: false })
+      this.routeMap.goTo(item.latlng, item.type === 'stop' ? 16 : 15)
     },
-    startFollowing() {
-      this.following = true
-      console.log(store.state.mapLocal)
-      console.log(this.mapLocal)
-      this.google.maps.event.addListener(this.mapLocal, 'click', (event) => {
-        if (this.following) {
-          this.placeNewMarker(event.latLng)
-        }
-      })
-
-
-      // this.trackingPoints = []
-      // this.pushMyLocation()
-      // this.locationInterval = setInterval(() => {
-      //   this.pushMyLocation()
-      // }, 5000)
-    },
-    stopFollowing(save) {
-      this.following = false;
-      var gpsPoints = this.followPoints.map(function (x) { return [x.position.lat(), x.position.lng()] })
-      this.saveGPSFollow(gpsPoints)
-
-      // clearInterval(this.locationInterval)
-    },
-    saveGPSFollow(gpsPoints) {
-      fetch(this.myIp + '/saveGPS', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(gpsPoints)
-      })
-    },
-    cancelDelete() {
-      document.getElementById('reallyDeleteRouteButtonTop').style.display = 'none'
-      document.getElementById('cancelDeleteButton').style.display = 'none'
-    },
-
-    deleteHighlightedRoute(really) {
-      if (really === false) {
-        document.getElementById('reallyDeleteRouteButtonTop').style.display = 'flex'
-        document.getElementById('cancelDeleteButton').style.display = 'flex'
-      } else if (really === true) {
-        fetch(this.myIp + '/deleteRoute', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: this.currentHighlightedRoute.id }) // here this is how you send your datas
-        })
-          .then(response => console.log(response.text)).then(x => {
-            this.initMap()
-          })
-      }
-    },
-
-    editRoutePoints(moveMarkers) {
-      if (this.currentHighlightedRoute) {
-        this.currentHighlightedRoute.setOptions({ strokeOpacity: 0.3 })
-        if (this.currentHighlightedReturn) {
-          this.currentHighlightedReturn.setOptions({ strokeOpacity: 0.3 })
-        }
-
-        var path = this.currentHighlightedRoute.getPath()
-        var trybesmart
-        Object.keys(path).forEach(key => {
-          if (path[key].length && path.length && path[key].length === path.length) {
-            trybesmart = key
-          }
-        })
-        console.log(trybesmart)
-        this.greenMarker.setMap(this.mapLocal)
-        this.redMarker.setMap(this.mapLocal)
-        this.greenMarker.setPosition(path[trybesmart][0])
-
-        this.redMarker.setPosition(path[trybesmart][path[trybesmart].length - 1])
-        this.findDirections(this.editingDirections === 'return')
-      }
-    },
-
-    getLineById(id) {
-      this.polylines.forEach(element => {
-        if (element.id === id) {
-          return element
-        }
-      })
-    },
-    findNameOfLocation(loc, isReturn) {
-      console.log('finding location ', loc)
-
-      var geocoder = this.maps.Geocoder()
-
-      // var latitude = greenMarker.getPosition().lat();
-      // var longitude = greenMarker.getPosition().lng();
-      // var latlng = { lat: parseFloat(latitude), lng: parseFloat(longitude) };
-      geocoder.geocode({ 'location': loc }, (results, status) => {
-        if (status === this.maps.GeocoderStatus.OK) {
-          var locationString = ''
-          if (results[0].types.includes('plus_code')) {
-            locationString += results[0].address_components[1].long_name
-            locationString += ', '
-            locationString += results[0].address_components[2].long_name
-            console.log(results[0].address_components[2].long_name)
-          } else {
-            locationString += results[0].address_components[2].long_name
-            locationString += ', '
-            locationString += results[0].address_components[3].long_name
-            console.log(results[0].address_components[2].long_name)
-          }
-          if (this.mode === 1) {
-            this.setLocationName(locationString, isReturn)
-          }
-
-          if (results[1]) {
-          } else {
-            window.alert('No results found')
-          }
-        } else {
-          window.alert('Geocoder failed due to: ' + status)
-        }
-      })
-    },
-
-    validateConfirm(phaseInt) {
-      console.log(phaseInt)
-      switch (phaseInt) {
-        case 0:
-          console.log(this.greenMarker)
-          break
-        case 1:
-        case 2:
-      }
-      return true
-    },
-
-    confirmButtonPress() {
-      var phaseint = document.getElementById('routeInputPhase').value
-      var validate = this.validateConfirm(phaseint)
-      if (validate === true) {
-        phaseint++
-        document.getElementById('routeInputPhase').value = phaseint
-        this.setInstructionText(phaseint)
-      } else {
-        console.log(validate)
-      }
-    },
-
-    goBackButtonPress() {
-      var phaseint = document.getElementById('routeInputPhase').value
-      phaseint--
-      document.getElementById('routeInputPhase').value = phaseint
-      this.setInstructionText(phaseint)
-    },
-    goToLocation(event) {
-      if (event) {
-        if (event.keyCode === 13) {
-          this.search()
-        }
-      } else {
-        this.search()
-      }
-    },
-    toggleActive() {
-      var el = document.getElementById("menuDropdown")
-      el.classList.push("active")
-    },
-    clearAllLines() {
-      if (this.polylines) {
-        // console.log(this.polylines)
-        this.polylines.forEach(x => x.setMap(null))
-      }
-    },
-    getNewDirectionsRenderer() {
-return new this.google.maps.DirectionsRenderer({ preserveViewport: true, map: this.mapLocal, draggable: true, suppressMarkers: true, polylineOptions: { zIndex: 10, strokeColor: '#0000FF', strokeWeight: 10, strokeOpacity: 0.7 } })
-    },
-    findDirections(isReturnRoute) {
-
-      if(this.directionsRendererLocal == null){
-        this.directionsRendererLocal = this.getNewDirectionsRenderer()
-      }
-
-      const directionsService = new this.google.maps.DirectionsService()
-
-      this.google.maps.event.addListener(this.directionsRendererLocal,
-        'directions_changed',
-        (dirs) => {
-          this.clearAllLines()
-          var directions = this.directionsRendererLocal.getDirections()
-          console.log(dirs)
-          this.onDirectionsChange(directions)
-        }
-      )
-
-      //const stepDisplay = new this.google.maps.InfoWindow()
-      this.calculateAndDisplayRoute(
-        directionsService,
-      )
-    },
-
-    drawRoutes() {
-      fetch(this.myIp + '/getRoutes', {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json', 'encoding': 'utf-8', 'Access-Control-Allow-Origin': '*' }
-      }).then(response => response.json()).then(x => {
-        this.drawPolylines(x)
-      })
-    },
-    goToPoint(point){
-      this.mapLocal.setCenter(point)
-    },
-    search() {
-      fetch(this.myIp + '/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: document.getElementById('goToLocationInput').value }) // here this is how you send your datas
-      }).then(response => response.json()).then(x => {
-        this.mapLocal.setCenter(x.results[0].geometry.location)
-      })
-    },
-
-    uuidv4() {
-      return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c =>
-        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
-      )
-    },
-    initialize() {
-      var userLang = navigator.language || navigator.userLanguage
-      if (userLang.includes('en')) {
-        document.getElementById('languageSelect').selectedIndex = 1
-        this.languageChange(-1)
-      } else {
-        document.getElementById('languageSelect').selectedIndex = 0
-        this.languageChange(-1)
-      }
-      store.dispatch('getRoutesFromServer')
-
-    },
-
-    removeIsolatedPoints(sequence) {
-      var prev = 10000
-      var validSequences = []
-
-      var currentSequence = []
-      for (let index = 0; index < sequence.length; index++) {
-        const element = sequence[index]
-        if (Math.abs(element - prev) > 1) {
-          if (!validSequences.includes(currentSequence)) {
-            validSequences.push(currentSequence)
-          }
-          this.currentsequence = []
-        } else {
-          currentSequence.push(sequence[index])
-        }
-
-        prev = element
-      }
-
-      var fin = []
-      validSequences.forEach(element => {
-        fin = fin.concat(element)
-      })
-
-      return fin
-    },
-
-    getPercentages(outs, returns, isReturn) {
-      var i = 0
-      var indexes = []
-      outs.forEach(element => {
-        i++
-        if (!returns.includes(element)) {
-          // var jser = JSON.parse(element)
-          // var submit = { lat: Number(jser[0]), lng: Number(jser[1]) }
-          // placeNewMarker(submit)
-          indexes.push(i)
-        }
-      })
-
-      var noIsolated = indexes // removeIsolatedPoints(indexes)
-
-      var percentages = []
-      noIsolated.forEach(indexerino => {
-        var percent = Math.round((indexerino / outs.length) * 100)
-        if (!percentages.includes(percent)) {
-          percentages.push(percent)
-        }
-      })
-
-      return percentages
-    },
-
-    getOverlappingSegments(route) {
-      if (route.returnPoints != null) {
-        var resolution = 3
-
-        var returns = route.returnPoints.map((eachElement) => {
-          return JSON.stringify([eachElement[0].toFixed(3), eachElement[1].toFixed(3)])
-        })
-
-        // console.log(returns)
-        // console.log(route.returnPoints)
-
-        var outs = route.points.map((eachElement) => {
-          return JSON.stringify([eachElement[0].toFixed(resolution), eachElement[1].toFixed(resolution)])
-        })
-
-        // var latlng = polyline.GetPointAtDistance(polyline.Distance()*(desiredPercentage)/100);
-
-        var outPercents = this.getPercentages(outs, returns, false)
-        var retPercents = this.getPercentages(returns, outs, true)
-
-        console.log(outPercents)
-        console.log(outs.length)
-
-        return {
-          out: outPercents,
-          return: retPercents
-        }
-      }
-    },
-
-    drawPolylines(routes) {
-      this.routes = routes
-      routes.forEach(route => {
-        var line = this.drawLine(route)
-        var returnLine = this.drawLineFromPoints(route.returnPoints, route, true)
-
-        this.setClickEvent(line, route, returnLine)
-        this.setClickEvent(returnLine, route, line)
-      })
-    },
-
-    drawLineFromPoints(points, route, isReturn) {
-      var tosend = []
-
-      if (points && points[0].lat != null) {
-        tosend = points
-      } else {
-        var coords = points
-        if (coords != null) {
-          coords.forEach(coord => {
-            tosend.push({ lat: coord[0], lng: coord[1] })
-          })
-        }
-      }
-
-      var routePath = new this.google.maps.Polyline({
-        path: tosend,
-        geodesic: false,
-        strokeColor: route.colour ? route.colour : '#FFFFFF',
-        strokeOpacity: this.standardRouteOpacity,
-        strokeWeight: 5,
-        icons: route ? this.generateIcons(route, isReturn) : null
-      })
-
-      this.polylines.push(routePath)
-      routePath.setMap(this.mapLocal)
-      routePath.id = route ? route._id : null
-      return routePath
-    },
-
-    actionRequiresLogin() {
-      if (this.$store.state.signedInUser == null) {
-        this.showLogin = true;
-        return false
-      }
-      else {
-        return true
-      }
-    },
-
-    placeNewMarker(loc, color) {
-      var url = 'http://maps.google.com/mapfiles/ms/icons/'
-      url += color + '-dot.png'
-
-      var blueMarker = new this.google.maps.Marker({
-        draggable: true,
-        position: loc,
-        map: this.mapLocal,
-        title: 'Your location',
-        icon: {
-          url: url
-        }
-      })
-      return blueMarker
-    },
-
-    generateIcons(route, isReturn) {
-      var finPercents = []
-      var pathy = !isReturn ? 'M -1,0 1,0 0,-1 z' : 'M -1,0 1,0 0,1 z'
-
-      const symbolOne = {
-        path: pathy,
-        strokeColor: route.colour,
-        fillColor: route.colour,
-        fillOpacity: 1
-      }
-
-      var outArrowPercents = route.outArrowPercents
-      var returnArrowPercents = route.returnArrowPercents
-
-      if (!outArrowPercents || !returnArrowPercents) {
+    async search() {
+      const query = this.searchText.trim()
+      if (!query) return
+      // a route name or place on a route first, then anywhere
+      const q = query.toLowerCase()
+      // (not while drawing a route - then search just moves the map)
+      const match = !this.addRoute && this.routes.find(r => [r.name, r.origin, r.destination, r.ref]
+        .some(f => f && f.toLowerCase().includes(q)))
+      if (match) {
+        this.routeMap.select(toRaw(match))
         return
       }
-
-      var percent = -50
-      var previousPercent = -50
-      var sections = []
-      var currentSection = []
-      for (let i = 0; i < outArrowPercents.length; i++) {
-        percent = outArrowPercents[i]
-        if (percent - previousPercent <= route.points.length < 100 ? 100 / route.points.length : 1) {
-          currentSection.push(percent)
-        } else {
-          sections.push(currentSection)
-          currentSection = []
-        }
-      }
-      sections.push(currentSection)
-      if (outArrowPercents.length > 0) {
-        for (let i = 0; i < sections.length; i++) {
-          var midIndex = Math.floor(sections[i].length / 2)
-          var midSection = sections[i][midIndex]
-          finPercents.push(midSection)
-        }
-      }
-      var icons = []
-
-      for (var i = 0; i < finPercents.length; i++) {
-        var str = finPercents[i] + '%'
-        icons.push(
-          {
-            icon: symbolOne,
-            offset: str
-          }
-        )
-      }
-      var symbol = {
-        path: pathy,
-        strokeColor: route.colour,
-        fillColor: route.colour,
-        fillOpacity: 1
-      }
-      icons.push({
-        icon: symbol,
-        offset: 100 + '%'
-      })
-      icons.push({
-        icon: symbol,
-        offset: 0 + '%'
-      })
-
-      return icons
-    },
-
-    drawLine(route) {
-      // out
-      var coords = route.points
-      var tosend = []
-      if (coords != null) {
-        coords.forEach(coord => {
-          tosend.push({ lat: coord[0], lng: coord[1] })
-        })
-      }
-      var icons = this.generateIcons(route, false)
-
-      var routePath = new this.google.maps.Polyline({
-        path: tosend,
-        geodesic: false,
-        strokeColor: route.colour,
-        strokeOpacity: this.standardRouteOpacity,
-        strokeWeight: 5,
-        icons: icons
-      })
-
-      this.polylines.push(routePath)
-      //console.log(routePath)
-      routePath.setMap(this.mapLocal)
-      routePath.id = route._id
-      return routePath
-    },
-
-    setClickEvent(routePath, route, returnRoutepath) {
-      this.google.maps.event.addListener(routePath, 'click', (click) => {
-        this.showRouteDetails = true
-        var boxText = document.createElement('div')
-        //var infoHtml = this.$refs.routeViewPanel
-        var infoHtml = document.getElementById('infoPanel')
-
-        if (this.currentHighlightedRoute != null) {
-          // old path
-          this.currentHighlightedRoute.setOptions({ zIndex: 0, strokeWeight: 5, strokeOpacity: this.standardRouteOpacity })
-        }
-        if (this.currentHighlightedReturn != null) {
-          this.currentHighlightedReturn.setOptions({ zIndex: 0, strokeWeight: 5, strokeOpacity: this.standardRouteOpacity })
-        }
-        routePath.setOptions({ zIndex: 5, strokeWeight: 8, strokeOpacity: this.standardRouteOpacity })
-        if (returnRoutepath != null) {
-          returnRoutepath.setOptions({ zIndex: 4, strokeWeight: 8, strokeOpacity: this.standardRouteOpacity })
-          this.currentHighlightedReturn = returnRoutepath
-        }
-        this.currentHighlightedRoute = routePath
-        this.currentHighlightedRoute.route = route
-
-        this.currentEditId = routePath.id
-        if (this.mode === 0) {
-          this.populateInfo(route)
-          var myOptions = {
-            content: this.$refs.routeViewPanel.$el,
-            position: { lat: route.points[0][0], lng: route.points[0][1] }
-          }
-          // end example code for custom infobox
-          var ib = new this.google.maps.InfoWindow(myOptions)
-          this.markers.forEach(marker => {
-            marker.setMap(null)
-          })
-          // infoPanelLocal = ImageBitmapRenderingContext
-          ib.open(this.mapLocal, this.maps)
-          this.markers.push(ib)
-        } 
-        //this.getOverlappingSegments(route)
-      })
-    },
-
-    async pushMyLocation() {
       try {
-        const position = await Geolocation.getCurrentPosition()
-        const pos = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude
-        }
-
-        this.mapLocal.setCenter(pos)
-        this.placeNewMarker(pos)
-        this.trackingPoints.push(pos)
-        this.debugIterator++
-        if (this.currentRouteTrackLine != null) { this.currentRouteTrackLine.setMap(null) }
-        this.drawLineFromPoints(this.trackingPoints)
+        const res = await axios.post(this.$store.state.serverUrl + '/search', { query })
+        if (res.data) this.routeMap.goTo([res.data.lat, res.data.lng], 15)
+        else this.flashMessage(`Nothing found for "${query}"`)
       } catch (e) {
         console.log(e)
       }
     },
 
-    async showMyLocation() {
-      try {
-        const position = await Geolocation.getCurrentPosition()
-        const pos = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude
-        }
-        // alert(JSON.stringify(pos))
-        // infoWindow.setPosition(pos);
-        // infoWindow.setContent("Location found.");
-        // infoWindow.open(map);
-        this.mapLocal.setCenter(pos)
-        this.placeNewMarker(pos)
-      } catch (e) {
-        console.log(JSON.stringify(e), 'error')
-        console.log(this.maps)
-        // this.handleLocationError(true, this.infoWindow, this.maps.getCenter())
+    // ---------- adding / editing a route ----------
+    showAddRoute() {
+      if (!this.actionRequiresLogin()) return
+      this.addRoute = !this.addRoute
+      if (this.addRoute) {
+        this.$refs.addRoute.initCreateRoute()
+      } else {
+        this.stopEditing()
       }
     },
-
-    setEditInstructionText(newInt) {
-      var spanish = document.getElementById('languageSelect').selectedIndex === 0
-      var newText = ''
-      if (newInt === 0) {
-        newText = spanish ? 'edición de direcciones de ruta de regreso' : 'editing return route directions'
-      } else if (newInt === 1) {
-        newText = spanish ? 'edite la información de la ruta como desee y luego haga clic en confirmar cuando haya terminado' : 'edit the route information as you like then click confirm when you are done'
+    editRoute() {
+      this.$refs.routeViewPanel.hide()
+      this.$refs.addRoute.populateInfo(this.routeEditing)
+      this.addRoute = true
+    },
+    // dir: { leg, start, end, points, other, colour } - all optional for a fresh route
+    initDirections(dir) {
+      this.clearDraft()
+      this.routeMap.setEditing(true)
+      this.draftColour = dir?.colour
+      if (dir?.other) this.routeMap.drawReference(dir.other, dir.colour)
+      if (dir?.points?.length > 1) {
+        // Editing an existing line: keep its shape by turning it into a few
+        // draggable waypoints, so rerouting doesn't flatten it to the shortest path
+        const pts = dir.points
+        this.setStart(pts[0], false)
+        this.setEnd(pts[pts.length - 1], false)
+        simplify(pts, 40).slice(1, -1).forEach(p => this.addWaypointMarker(p, this.waypointMarkers.length))
+        this.$store.commit('setDirections', { points: pts })
+        this.routeMap.drawDraft(pts, this.draftColour, p => this.addWaypoint(p))
+        this.routeMap.fitPoints(pts)
+      } else if (dir?.start && dir?.end) {
+        this.setStart(dir.start, false)
+        this.setEnd(dir.end, false)
+        this.findDirections()
       }
-      document.getElementById('editInstructionText').textContent = newText
     },
-    // Sets the map on all markers in the array.
-    setMapOnAll(map) {
-      for (let i = 0; i < this.markers.length; i++) {
-        this.markers[i].setMap(map)
+    onEditClick(latlng) {
+      switch (this.clickmode) {
+        case 'addStart':
+          this.setStart(latlng)
+          if (!this.endMarker) this.$refs.addRoute.addEnd()
+          break
+        case 'addEnd':
+          this.setEnd(latlng)
+          this.$refs.addRoute.addWaypoint()
+          break
+        case 'addWaypoint':
+          this.addWaypoint(latlng)
+          break
       }
     },
-    // Removes the markers from the map, but keeps them in the array.
-    hideMarkers() {
-      this.setMapOnAll(null)
+    setStart(latlng, reroute = true) {
+      if (this.startMarker) this.startMarker.setLatLng(latlng)
+      else this.startMarker = this.routeMap.addMarker(latlng, 'start', p => this.setStart(p), 'A')
+      this.$store.commit('setStartLocation', latlng)
+      if (reroute) this.findDirections({ quiet: true })
     },
-
-    // Shows any markers currently in the array.
-    showMarkers() {
-      this.setMapOnAll(this.map)
+    setEnd(latlng, reroute = true) {
+      if (this.endMarker) this.endMarker.setLatLng(latlng)
+      else this.endMarker = this.routeMap.addMarker(latlng, 'end', p => this.setEnd(p), 'B')
+      this.$store.commit('setEndLocation', latlng)
+      if (reroute) this.findDirections({ quiet: true })
     },
-
-    // Deletes all markers in the array by removing references to them.
-    deleteMarkers() {
-      this.hideMarkers()
-      this.markers = []
-    },
-
-    initMap() {
-      // const markerArray = []
-      this.setMapOnAll(null)
-
-      this.editingDirections = false
-      // Instantiate a directions service.
-
-      // Create a map and center it on Manhattan.
-      this.maps = new this.google.maps.Map(document.getElementById('map'), {
-        zoom: 13,
-        center: { lat: 16.745, lng: -92.63143780343951 },
-        clickableIcons: false,
-        streetViewControl: false
+    addWaypointMarker(latlng, index) {
+      const marker = this.routeMap.addMarker(latlng, 'waypoint', p => {
+        this.$store.commit('setWaypointLocation', { index: this.waypointMarkers.indexOf(marker), latlng: p })
+        this.findDirections({ quiet: true })
       })
-      this.mapLocal = this.maps
-      store.commit("setMapLocal", this.maps)
-
-      this.drawRoutes()
-      this.initialize()
-      this.initialized = true
+      // tap a waypoint to remove it
+      marker.on('click', () => this.removeWaypoint(this.waypointMarkers.indexOf(marker)))
+      this.waypointMarkers.splice(index, 0, marker)
+      this.$store.commit('insertWaypoint', { index, latlng })
+    },
+    addWaypoint(latlng) {
+      const s = this.$store.state
+      if (!s.startLocation || !s.endLocation) return
+      const index = waypointInsertIndex(s.startLocation, s.waypointLocations, s.endLocation, latlng)
+      this.addWaypointMarker(latlng, index)
+      this.findDirections({ quiet: true })
+    },
+    removeWaypoint(i) {
+      if (i < 0 || i >= this.waypointMarkers.length) return
+      this.routeMap.removeLayer(this.waypointMarkers[i])
+      this.waypointMarkers.splice(i, 1)
+      this.$store.commit('removeWaypointAtIndex', i)
+      this.findDirections({ quiet: true })
+    },
+    async findDirections({ quiet = false } = {}) {
+      const s = this.$store.state
+      if (!s.startLocation || !s.endLocation) {
+        if (!quiet) this.$refs.addRoute.setInstructionText('need_start')
+        return
+      }
+      try {
+        const points = await routeThrough([s.startLocation, ...s.waypointLocations, s.endLocation])
+        this.$store.commit('setDirections', { points })
+        this.routeMap.drawDraft(points, this.draftColour, p => this.addWaypoint(p))
+      } catch (e) {
+        console.log(e)
+        this.$refs.addRoute.setInstructionText('error')
+      }
+    },
+    clearDraft() {
+      this.startMarker = null
+      this.endMarker = null
+      this.waypointMarkers = []
+      this.routeMap.setEditing(false)
+      this.$store.commit('clearDirections')
+    },
+    stopEditing() {
+      this.clearDraft()
+      this.clickmode = 'normal'
     },
 
-    onDirectionsChange(newDirections) {
-      console.log("directions")
-      console.log(newDirections)
-      console.log(newDirections.routes[0])
-      let directions = newDirections.routes[0]
-      this.directions = newDirections;
-      this.$store.commit("setDirections", directions)
+    // ---------- account ----------
+    tokenLogin() {
+      const token = localStorage.getItem('loginToken')
+      if (!token || token === 'null') return
+      axios.post(this.$store.state.serverUrl + '/signIn', { token }).then(x => {
+        this.$store.commit('setSignedInUser', x.data)
+        this.signInUser()
+      }).catch(error => console.log(error))
     },
-    calculateAndDisplayRoute(
-      directionsService
-    ) {
-      let googleWaypoints = [];
-      this.$store.state.waypoints.forEach(element => {
-        console.log(element)
-        googleWaypoints.push({ location: toRaw(element).position})
-      });
-      directionsService
-        .route({
-          origin: this.startLocation.position,
-          destination: this.endLocation.position,
-          travelMode: google.maps.DirectionsTravelMode.DRIVING,
-          waypoints: googleWaypoints
-        })
-        .then((result) => {
-          //this.directionsRendererLocal.setMap(null)
-          console.log("yo")
-          console.log(result)
-          this.directionsRendererLocal.setDirections(result);
-          //this.mapLocal.setZoom(13)
-          // points = result.routes[0].points
-          
-        })
-        .then((x) => {
-          
-        })
-        .catch((e) => {
-          window.alert('Directions request failed due to ' + e)
-        })
+    signInUser() {
+      this.signedInUsername = this.$store.state.signedInUser.username
+      this.$store.dispatch('loadAdvisories') // admins get the review queue too
+      this.$store.dispatch('loadContributions')
+    },
+    signOutUser() {
+      this.$store.commit('signOutUser')
+      this.signedInUsername = null
+      this.$store.dispatch('loadAdvisories')
+    },
+    actionRequiresLogin() {
+      if (this.$store.state.signedInUser == null) {
+        this.showLogin = true
+        return false
+      }
+      return true
+    },
+
+    // ---------- floating panel ----------
+    toggleMinimize() {
+      document.getElementById('minimizableContent').classList.toggle('mini')
+      this.minimized = !this.minimized
+    },
+    dragStart(e) {
+      if (e.target !== this.dragItem) return
+      this.active = true
+      const p = e.type === 'touchstart' ? e.touches[0] : e
+      this.initialX = p.clientX - this.xOffset
+      this.initialY = p.clientY - this.yOffset
+    },
+    dragEnd() {
+      this.initialX = this.currentX
+      this.initialY = this.currentY
+      this.active = false
+    },
+    drag(e) {
+      if (!this.active) return
+      e.preventDefault()
+      const p = e.type === 'touchmove' ? e.touches[0] : e
+      this.currentX = p.clientX - this.initialX
+      this.currentY = p.clientY - this.initialY
+      this.xOffset = this.currentX
+      this.yOffset = this.currentY
+      this.dragItem.style.transform = `translate3d(${this.currentX}px, ${this.currentY}px, 0)`
+    },
+
+    // ---------- language ----------
+    setInitialLanguage() {
+      const userLang = navigator.language || navigator.userLanguage || ''
+      this.$refs.languageSelectElem.value = userLang.startsWith('es') ? 'es' : 'en'
+      this.languageChange(this.$refs.languageSelectElem)
     },
     languageChange(element) {
-      if (element == -1) {
-        element = document.getElementById("languageSelect")
-      }
-      var newLang = element.value
-      i18next.changeLanguage(newLang)
+      i18next.changeLanguage(element.value)
+      this.lang = element.value
     },
   }
 }
 </script>
 
-
+<style>
+#map {
+  position: absolute !important;
+  inset: 0;
+  height: 100% !important;
+  z-index: 0;
+}
+#floating-panel {
+  z-index: 1100 !important;
+}
+/* the page itself doesn't scroll, so a long editor form scrolls inside its own
+   box (not the whole toolbar, which would clip the toolbar's dropdowns) */
+.editorScroll {
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+}
+.quietTiles {
+  filter: grayscale(0.85) brightness(1.06) contrast(0.85);
+}
+.leaflet-interactive:focus,
+.leaflet-container path:focus,
+.leaflet-container svg:focus {
+  outline: none;
+}
+.pickingPoint {
+  cursor: crosshair !important;
+}
+.draftMarker {
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font: bold 11px/16px sans-serif;
+  text-align: center;
+}
+.draftMarker-start { background: #2e9e5b; }
+.draftMarker-end { background: #d64545; }
+.draftMarker-waypoint { background: #3366ff; border-width: 2px; }
+.mapMessage {
+  position: absolute;
+  z-index: 1000;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.sheet {
+  position: absolute;
+  z-index: 1050;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  max-width: 400px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  padding: 14px 16px;
+  text-align: left;
+}
+.sheetClose {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #888;
+}
+.filterCluster,
+.menuCluster {
+  position: relative;
+}
+.filterCluster .functionalButton {
+  position: relative;
+}
+.filterOn {
+  background: #e3f2f2 !important;
+}
+.filterCount {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #158c8c;
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+.toolbarMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1200;
+  min-width: 190px;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  text-align: left;
+  line-height: 1.4;
+}
+.filterItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.filterHeading {
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 6px 4px 2px;
+}
+.filterHeading:first-child {
+  margin-top: 0;
+}
+.modeSwatch {
+  flex: none;
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+}
+.modeSwatch.rail {
+  height: 6px;
+  background-image: repeating-linear-gradient(90deg, transparent 0 4px, #fff 4px 7px) !important;
+  background-color: #1a1a1a;
+}
+.clearFilter {
+  margin-top: 6px;
+  border: 0;
+  background: none;
+  color: #158c8c;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 13px;
+}
+.tagChip {
+  flex: none;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tagChip.on {
+  background: #158c8c;
+  border-color: #158c8c;
+  color: #fff;
+}
+.menuItem {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 7px 4px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.menuItem:first-letter {
+  text-transform: uppercase;
+}
+button.menuItem:hover {
+  background: #f1f1f1;
+}
+.pointsItem {
+  color: #158c8c;
+  font-weight: 600;
+  cursor: default;
+}
+.reviewEmpty {
+  font-size: 13px;
+  color: #777;
+  margin: 0;
+}
+.tripSheet {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.tripSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid #eee;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 0 0 6px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tripSummary.on {
+  border-color: #158c8c;
+  background: #f2fafa;
+}
+.tripTime {
+  flex: none;
+  font-weight: 600;
+  font-size: 15px;
+  min-width: 64px;
+}
+.tripRides {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tripChip {
+  font-size: 12px;
+  border-left: 4px solid #999;
+  background: #f4f4f4;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.taxiChip {
+  border-left-color: #f4c430;
+}
+.tripChanges {
+  flex: none;
+  font-size: 11px;
+  color: #777;
+}
+.tripSteps {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.tripSteps li {
+  padding: 7px 0 7px 10px;
+  border-left: 2px dashed #bbb;
+  margin-left: 6px;
+  cursor: pointer;
+}
+.tripSteps li.ride {
+  border-left: 2px solid #158c8c;
+}
+.rideHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rideSub {
+  color: #666;
+  font-size: 12px;
+}
+.tripSheet .tripNote {
+  font-size: 11px;
+  color: #888;
+  margin: 4px 0 0;
+}
+.chooser {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.chooserTitle {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.chooserItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 8px 4px;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.chooserItem:hover {
+  background: #f3f3f3;
+}
+.swatch {
+  flex: none;
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+}
+</style>

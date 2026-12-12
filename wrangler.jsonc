@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // lasrutas.app: the statement page at / and the map at /map/ (built by scripts/build_site.sh).
+  // The API is separate: api.lasrutas.app on the Hetzner server (scripts/deploy_api.sh).
+  "name": "lasrutas",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "deploy",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "lasrutas.app", "custom_domain": true },
+    { "pattern": "www.lasrutas.app", "custom_domain": true }
+  ]
+}

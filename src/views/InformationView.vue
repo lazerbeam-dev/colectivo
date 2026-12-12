@@ -12,22 +12,21 @@
             </p>
             </div>
             <div class="info">
-            <label>About Rutas Colectivos</label>
+            <label>About Las Rutas</label>
             <p>
-                We believe that San Cris needs a map of all of the colectivo routes, 
-                so that people can plan their travels with the confidence that they 
-                will end up where they expected! 
-                Accurate information and great user experience are our highest values.
-                We are making a GPS based route capture system which will allow anyone to add accurate routes easily; In the meantime, 
-                We are currently adding the routes by asking the drivers. Stay tuned for more routes weekly!
+                Las Rutas maps where Mexico's colectivos go, where to catch them, and roughly what they cost and how often they run.
+                Every route, stop, fare and timetable we collect is free to look at, and the route data stays open on OpenStreetMap.
+            </p>
+            <p>
+                Eventually the app will cost a one-time fee of around US$5, no subscription. That pays people on the ground to map routes.
+                Add routes or fill in missing details and you earn the app for free.
             </p>
             </div>
             <div class="info">
             <label>Contact</label>
             <p>
-                Good experience? Something you think we can improve? We would love to hear from you!
-                Drop us a message any time at <a href="mailto:contact@rutascolectivos.info">contact@rutascolectivos.info</a> and we will get back to you 
-                as soon as we can :)
+                Know a route we're missing, or want to help map your town?
+                Write to <a href="mailto:hola@lasrutas.app">hola@lasrutas.app</a>.
             </p>
             </div>
         </div>

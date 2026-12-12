@@ -1,0 +1,65 @@
+{
+  "_readme": "The fixed set of route tags. Shared by the app (chips, filters, editor) and scripts/import_routes.py (validation). `group` orders the chips.",
+  "tags": {
+    "ruins": {
+      "group": "goes_to",
+      "icon": "🏛️",
+      "en": "Ruins",
+      "es": "Ruinas"
+    },
+    "cenote": {
+      "group": "goes_to",
+      "icon": "💧",
+      "en": "Cenotes",
+      "es": "Cenotes"
+    },
+    "waterfall": {
+      "group": "goes_to",
+      "icon": "💦",
+      "en": "Waterfalls",
+      "es": "Cascadas"
+    },
+    "beach": {
+      "group": "goes_to",
+      "icon": "🏖️",
+      "en": "Beach",
+      "es": "Playa"
+    },
+    "village": {
+      "group": "goes_to",
+      "icon": "🏘️",
+      "en": "Villages",
+      "es": "Pueblos"
+    },
+    "market": {
+      "group": "goes_to",
+      "icon": "🧺",
+      "en": "Markets",
+      "es": "Mercados"
+    },
+    "off_beaten_track": {
+      "group": "explore",
+      "icon": "🧭",
+      "en": "Off the beaten track",
+      "es": "Fuera de lo común"
+    },
+    "night_service": {
+      "group": "practical",
+      "icon": "🌙",
+      "en": "Runs at night",
+      "es": "Servicio nocturno"
+    },
+    "luggage_ok": {
+      "group": "practical",
+      "icon": "🧳",
+      "en": "Luggage OK",
+      "es": "Se permite equipaje"
+    },
+    "air_con": {
+      "group": "practical",
+      "icon": "❄️",
+      "en": "Air-con",
+      "es": "Aire acondicionado"
+    }
+  }
+}

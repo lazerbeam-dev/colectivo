@@ -113,6 +113,11 @@ saveGPS = async function (newGPS) {
     return await routes.find().toArray()
   }
 
+  getAll = async function(collection){
+    await client.connect()
+    return await client.db("Collectivivo").collection(collection).find().toArray()
+  }
+
   //generic method, returns array so if you know you gonna get one thing, use ?[0]
   getByValue = async function(collection, fieldName, value){
     await client.connect()
@@ -160,6 +165,7 @@ module.exports = {
     saveGPS,
     getUser,
     getAllRoutes,
+    getAll,
     saveRoute,
     deleteRouteById,
     getRouteById,

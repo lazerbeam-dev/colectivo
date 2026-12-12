@@ -1,0 +1,11 @@
+{
+  "_readme": "How each kind of route runs and is drawn. Colectivos and city buses get rainbow colours per route; coaches and trains each have ONE fixed colour that the rainbow never uses, so they read as scheduled services at a glance. Shared by the app and scripts/import_routes.py.",
+  "modes": {
+    "colectivo": { "icon": "🚐", "en": "Colectivos",  "es": "Colectivos" },
+    "citybus":   { "icon": "🚌", "en": "City buses",  "es": "Camiones urbanos" },
+    "bus":       { "icon": "🚍", "en": "Coaches",     "es": "Autobuses foráneos", "colour": "#455A64", "weight": 4 },
+    "train":     { "icon": "🚆", "en": "Trains",      "es": "Trenes",             "colour": "#1A1A1A", "weight": 5, "rail": true }
+  },
+  "rainbow": ["#E63946", "#F4801F", "#E0A100", "#8AC926", "#2BA84A", "#00897B",
+              "#17BEBB", "#1E88E5", "#3F51B5", "#8338EC", "#C2185B", "#FF5DA2"]
+}

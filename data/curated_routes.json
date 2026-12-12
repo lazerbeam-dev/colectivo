@@ -1,0 +1,1273 @@
+{
+  "_readme": [
+    "Hand-made tourist routes. scripts/import_routes.py routes each one along real roads with OSRM through `via` (in order), and back through `returnVia` (default: `via` reversed).",
+    "`notes` are shown to riders. `reviewNotes` and `sources` are for whoever verifies the route; they are not shown in the app.",
+    "A via point may be [lat, lng, bearing]: the direction of travel in degrees, so it snaps to the right side of a divided avenue.",
+    "Coordinates are [lat, lng]. Everything here is unverified until someone rides it.",
+    "`tags` come from src/tags.json. Only tag what you know: no 'night_service' or 'luggage_ok' until someone has checked.",
+    "Buses and trains that only stop at their listed stops get \"stopsOnly\": true. \"speedKmh\" and \"defaultWaitMin\" override the planner's guesses. A train line can use \"railVia\" (OSM station names, in order) instead of \"via\": it is traced along the rails.",
+    "\"mode\" is colectivo (default), citybus, bus (coaches like ADO) or train - see src/modes.json. Coaches and trains get their mode's fixed colour; everything else needs its own \"colour\", from the rainbow.",
+    "\"currency\" is the fare currency: MXN (default), GTQ or BZD.",
+    "\"dormant\": true keeps a route in this file but leaves it out of the app (e.g. Tikal until we expand beyond Mexico)."
+  ],
+  "routes": [
+    {
+      "seedId": "corridor:cancun-playa",
+      "name": "Cancún ⇄ Playa del Carmen (Hwy 307)",
+      "origin": "Cancún centro (Av. Tulum, near ADO)",
+      "destination": "Playa del Carmen centro (Calle 2 Norte)",
+      "via": [
+        [21.1609, -86.8258],
+        [20.62606, -87.07893]
+      ],
+      "colour": "#E4572E",
+      "tags": ["beach"],
+      "notes": "Shared vans run along Highway 307 and stop on request (Puerto Morelos turn-off, airport junction, resorts).",
+      "reviewNotes": "Terminal locations approximate; fare, hours and frequency unknown."
+    },
+    {
+      "seedId": "corridor:playa-tulum",
+      "name": "Playa del Carmen ⇄ Tulum (Hwy 307)",
+      "origin": "Playa del Carmen centro (Calle 2 Norte)",
+      "destination": "Tulum centro (Av. Tulum)",
+      "via": [
+        [20.62606, -87.07893],
+        [20.21199, -87.46011]
+      ],
+      "colour": "#17BEBB",
+      "tags": ["beach", "cenote", "ruins"],
+      "notes": "Shared vans run along Highway 307 and stop on request at Puerto Aventuras, Akumal, Xpu-Ha, Xel-Há, cenote turn-offs and the Tulum ruins junction.",
+      "reviewNotes": "Terminal locations approximate; fare, hours and frequency unknown."
+    },
+    {
+      "seedId": "tulum:coba",
+      "name": "Tulum ⇄ Cobá",
+      "origin": "Tulum centro (Av. Tulum, by the ADO terminal)",
+      "destination": "Cobá village (near the ruins)",
+      "via": [
+        [20.21039, -87.4651, 71],
+        [20.21677, -87.45425, 341],
+        [20.49593, -87.73476]
+      ],
+      "colour": "#9B5DE5",
+      "tags": ["ruins", "cenote"],
+      "stops": [
+        {
+          "name": "Tulum centro – colectivos to Cobá (by ADO)",
+          "lat": 20.21072,
+          "lng": -87.4651
+        },
+        {
+          "name": "Gran Cenote (ask the driver, short walk from the road)",
+          "lat": 20.24656,
+          "lng": -87.4641
+        },
+        {
+          "name": "Cobá village",
+          "lat": 20.49593,
+          "lng": -87.73476
+        }
+      ],
+      "notes": "Shared vans to Cobá ruins, about 45 minutes. They pass Gran Cenote: ask the driver to drop you at the entrance. Leave Cobá by mid-afternoon; return vans thin out later in the day.",
+      "reviewNotes": "Guides report 60-80 MXN per person (older guides 50-70), departures roughly every 30-60 min, leaving from the north side of the ADO terminal. Route via Av. Tulum and Av. Cobá Norte assumed, not confirmed. Cobá terminus placed at the ADO stop in the village.",
+      "sources": [
+        "https://www.mexicotravelandleisure.com/blog/tulum-to-coba/",
+        "https://vibesite-1i9.pages.dev/blog/tulum-to-coba/",
+        "https://rivieramaya.guide/posts/gran-cenote-tulum-visiting-guide/"
+      ]
+    },
+    {
+      "seedId": "tulum:zona-hotelera",
+      "name": "Tulum ⇄ Zona Hotelera (beach)",
+      "origin": "Tulum centro (Av. Tulum at Av. Cobá)",
+      "destination": "Zona Hotelera, Boca Paila road (around km 6)",
+      "via": [
+        [20.21424, -87.4534],
+        [20.18688, -87.44357],
+        [20.16773, -87.45143]
+      ],
+      "colour": "#F15BB5",
+      "tags": ["beach"],
+      "stops": [
+        {
+          "name": "Av. Tulum at Av. Cobá – colectivos to the beach",
+          "lat": 20.21424,
+          "lng": -87.4534
+        },
+        {
+          "name": "Beach road junction (end of Av. Cobá)",
+          "lat": 20.18688,
+          "lng": -87.44357
+        }
+      ],
+      "notes": "Runs from town down Avenida Cobá to the beach, then south along the hotel strip. No fixed stops on the beach road: wave it down and tell the driver where you're going. Agree the price before you get in.",
+      "reviewNotes": "Guides report 20-30 MXN. Southern end of the line unknown; ends at ~km 6 (Kitchen Table) as a placeholder. Guides also say colectivos run north along the beach road towards Playa Paraíso and the ruins - not mapped. Town stop moved in 2023 (Tulum Times); placed at the Av. Tulum / Av. Cobá junction.",
+      "sources": [
+        "https://www.cestee.com/destination/mexico/tulum/getting-around",
+        "https://iamaileen.com/tulum-hotel-area-transport/",
+        "https://tulumtimes.com/fewer-stops-avenue-passengers-walk-playa",
+        "https://www.thoroughlytravel.com/getting-around-tulum-transportation/"
+      ]
+    },
+    {
+      "seedId": "merida:progreso",
+      "name": "Mérida ⇄ Progreso",
+      "origin": "Mérida centro (Auto Progreso terminal, Calle 62)",
+      "destination": "Progreso centro",
+      "via": [
+        [20.96431, -89.62469],
+        [21.28221, -89.66366]
+      ],
+      "tags": ["beach"],
+      "stops": [
+        {
+          "name": "Auto Progreso terminal (Calle 62 between 65 and 67)",
+          "lat": 20.96431,
+          "lng": -89.62469
+        }
+      ],
+      "notes": "Auto Progreso buses (not vans) leave about every 20 minutes and take around 55 minutes to the beach town of Progreso.",
+      "reviewNotes": "Aggregators report ~27 MXN (another ~39 MXN from a different start), every 20 min, ~55 min. Bus, not colectivo. Progreso end placed at the town centre; terminal location there not confirmed. One older guide says the same buses reach Dzibilchaltún.",
+      "sources": [
+        "https://www.rome2rio.com/s/Merida-Autoprogreso-Station/Progreso",
+        "https://yucatantoday.com/en/yucatan-bus-lines-and-taxis"
+      ],
+      "mode": "bus"
+    },
+    {
+      "seedId": "merida:homun",
+      "name": "Mérida ⇄ Homún (cenotes)",
+      "origin": "Mérida centro (Calle 52 between 65 and 67)",
+      "destination": "Homún",
+      "via": [
+        [20.96332, -89.61855],
+        [20.73913, -89.28503]
+      ],
+      "colour": "#2D6A4F",
+      "tags": ["cenote", "village"],
+      "stops": [
+        {
+          "name": "Calle 52 between 65 and 67 – colectivos to Homún",
+          "lat": 20.96332,
+          "lng": -89.61855
+        }
+      ],
+      "notes": "Colectivos to the cenote town of Homún leave roughly every hour. The last one back is reportedly around 7 pm, so don't cut your final cenote close.",
+      "reviewNotes": "Guides report ~45 MXN each way, roughly hourly, last return ~7 pm. Wikivoyage and others agree on Calle 52 x 65-67. Road taken assumed (shortest).",
+      "sources": [
+        "https://en.wikivoyage.org/wiki/Hom%C3%BAn",
+        "https://letstraveltomexico.com/homun-cenotes/",
+        "https://yucatantoday.com/en/blog/the-ultimate-guide-to-visit-the-cenotes-in-homun-yucatan"
+      ]
+    },
+    {
+      "seedId": "merida:cuzama",
+      "name": "Mérida ⇄ Cuzamá (cenotes)",
+      "origin": "Mérida centro (near Terminal Noreste, Calle 50 x 67)",
+      "destination": "Cuzamá",
+      "via": [
+        [20.962115, -89.617594],
+        [20.74169, -89.31744]
+      ],
+      "colour": "#6A994E",
+      "tags": ["cenote", "village", "off_beaten_track"],
+      "stops": [
+        {
+          "name": "Calle 50 x 67 (Terminal Noreste) – colectivos to Cuzamá",
+          "lat": 20.962115,
+          "lng": -89.617594
+        }
+      ],
+      "notes": "Frequent colectivos to Cuzamá, a village known for cenotes reached by horse-drawn rail carts.",
+      "reviewNotes": "Only an older guide confirms colectivos from the Noreste terminal area; also bus departures at 7:45, 9:15, 10:45 (undated). Fare unknown. Road taken assumed (shortest).",
+      "sources": [
+        "https://yucatantoday.com/en/blog/cenotes-cuzama",
+        "https://guides.travel.sygic.com/production/en/Cuzam%C3%A1"
+      ]
+    },
+    {
+      "seedId": "merida:celestun",
+      "name": "Mérida ⇄ Celestún",
+      "origin": "Mérida centro (Terminal Noreste area)",
+      "destination": "Celestún",
+      "via": [
+        [20.962115, -89.617594],
+        [20.86083, -90.3977]
+      ],
+      "colour": "#E76F51",
+      "tags": ["beach", "village", "off_beaten_track"],
+      "notes": "Vans leave when they fill up and are quicker than the 2½-hour bus. Celestún is a fishing village known for its flamingos.",
+      "reviewNotes": "Undated review: vans ~60 MXN p/p, leave when full, don't go to the ADO station. Exact Mérida van stop unknown - placed at Terminal Noreste (where Oriente buses leave) as a placeholder. Bus: hourly, ~2.5 h.",
+      "sources": [
+        "https://wanderlog.com/place/details/11130248/paradero-de-combis-mérida-celestún",
+        "https://universal-traveller.com/merida-to-celestun-mexico/",
+        "https://www.rome2rio.com/s/Celest%C3%BAn/M%C3%A9rida-Terminal-Noreste"
+      ]
+    },
+    {
+      "seedId": "ado:cancun-merida",
+      "name": "ADO: Cancún ⇄ Valladolid ⇄ Mérida",
+      "origin": "Cancún ADO terminal (Av. Uxmal)",
+      "destination": "Mérida ADO Centro Histórico (Calle 69)",
+      "via": [
+        [21.16433, -86.82664],
+        [20.69105, -88.20473],
+        [20.96263, -89.63001]
+      ],
+      "tags": [],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 70,
+      "defaultWaitMin": 30,
+      "stops": [
+        {
+          "name": "Cancún ADO terminal",
+          "lat": 21.16433,
+          "lng": -86.82664
+        },
+        {
+          "name": "Valladolid ADO (Calle 46)",
+          "lat": 20.69105,
+          "lng": -88.20473
+        },
+        {
+          "name": "Mérida ADO Centro Histórico (Calle 69)",
+          "lat": 20.96263,
+          "lng": -89.63001
+        }
+      ],
+      "notes": "ADO coaches run many times a day and take about 4 hours. Some stop in Valladolid; the direct ones don't. They only pick up at bus stations - buy a ticket at the terminal or online.",
+      "reviewNotes": "Aggregators: 3h15-7h, 210-900 MXN depending on class; Cancún-Valladolid ~1.5 h. Mérida: ADO moved from CAME (Calle 70) to TAME / 'Centro Histórico' (Calle 69) - date of the move unconfirmed. Line drawn via Valladolid town; direct coaches use the 180D toll road.",
+      "sources": [
+        "https://www.rome2rio.com/s/Terminal-de-Autobuses-ADO-Canc%C3%BAn/M%C3%A9rida-Mexico",
+        "https://busbud.com/en/bus-cancun-merida/r/d5f283-d58r2t",
+        "https://obilet.com/en/bus-ticket/cancun-valladolid_merida",
+        "https://yucatanmagazine.com/modern-new-bus-terminal-nearly-ready-to-open-in-meridas-centro/"
+      ]
+    },
+    {
+      "seedId": "tren-maya:cancun-merida",
+      "name": "Tren Maya: Cancún ⇄ Mérida",
+      "origin": "Cancún airport station",
+      "destination": "Mérida-Teya station",
+      "railVia": ["Estación Cancún", "Estación Leona Vicario", "Estación Nuevo Xcán", "Estación Valladolid", "Estación Chichen-Itzá", "Estación Izamal", "Estación Tixkokob", "Estación Teya-Mérida"],
+      "tags": ["ruins"],
+      "mode": "train",
+      "stopsOnly": true,
+      "speedKmh": 80,
+      "defaultWaitMin": 60,
+      "notes": "About 3½ hours, stopping at Leona Vicario, Nuevo Xcán, Valladolid, Chichén Itzá, Izamal and Tixkokob. Tickets are sold in the official Tren Maya app. Cancún station is on the airport grounds with a free shuttle from the terminals; Mérida-Teya is outside the city, about 25 minutes by taxi or on the R901 bus.",
+      "reviewNotes": "Fares conflict by source and passenger category (about 391-977 MXN). Few trains a day - timetable not in the data; defaultWaitMin 60 is a guess. An express Cancún-Mérida service launched April 2025; not confirmed for 2026.",
+      "sources": [
+        "https://en.wikivoyage.org/wiki/Tren_Maya",
+        "https://www.lonelyplanet.com/articles/guide-to-tren-maya",
+        "https://yucatanmagazine.com/mayan-train-cuts-ticket-prices/",
+        "https://www.poresto.com/yucatan/2026/7/8/viaja-en-tren-maya-de-merida-a-cancun-en-verano-2026-costos-tiempo-de-recorrido-y-como-comprar-boletos.html",
+        "https://www.cronica.com.mx/nacional/2026/10/09/tren-maya-2026-precios-y-tarifas-actualizadas/"
+      ]
+    },
+    {
+      "seedId": "peten:flores-tikal",
+      "name": "Santa Elena / Flores ⇄ Tikal",
+      "origin": "Santa Elena bus terminal (south of Flores)",
+      "destination": "Tikal visitor centre (by the Museo Lítico)",
+      "via": [
+        [16.91352, -89.89309],
+        [16.9925, -89.6913, 20],
+        [17.22377, -89.61238]
+      ],
+      "colour": "#2BA84A",
+      "tags": ["ruins", "village"],
+      "currency": "GTQ",
+      "stops": [
+        {
+          "name": "Santa Elena bus terminal - minibuses to Tikal",
+          "lat": 16.91352,
+          "lng": -89.89309
+        },
+        {
+          "name": "El Remate (main road)",
+          "lat": 16.99312,
+          "lng": -89.6904
+        },
+        {
+          "name": "Tikal visitor centre",
+          "lat": 17.22377,
+          "lng": -89.61238
+        }
+      ],
+      "notes": "Public minibuses run from the Santa Elena bus terminal to Tikal in about 1½ hours, stopping in El Remate - you can also wave one down on the main road there. Flores island is a short tuk-tuk ride from the terminal. Agree the fare before you get in: touts may steer you to pricier tourist shuttles.",
+      "reviewNotes": "Fares conflict: ~US$7 one way (Rome2rio), Q20-40 Flores-El Remate (Frommer's), Q90-200 return (likely shuttles). Departures roughly every few hours; early ones 4:30-5:00 for sunrise. An older guide lists Línea Dorada buses at 5:00, 8:30, 15:30 (returns 14:00, 17:00) - probably out of date. Tikal end placed at the visitor area on RD PET-03.",
+      "sources": [
+        "https://www.rome2rio.com/s/Flores-Santa-Elena/Tikal",
+        "https://livinginguatemala.com/transport/flores-to-tikal/",
+        "https://www.frommers.com/destinations/el-remate/planning-a-trip/",
+        "https://www.frommers.com/destinations/flores-and-santa-elena/planning-a-trip"
+      ],
+      "speedKmh": 42,
+      "dormant": true
+    },
+    {
+      "seedId": "palenque:ruinas",
+      "name": "Palenque ⇄ Ruinas",
+      "origin": "Palenque centro (Av. Juárez)",
+      "destination": "Palenque ruins (main entrance)",
+      "via": [
+        [17.5088, -91.985],
+        [17.5084, -91.99017],
+        [17.49178, -92.02493],
+        [17.48627, -92.04757]
+      ],
+      "colour": "#F4801F",
+      "tags": ["ruins"],
+      "stops": [
+        {
+          "name": "Av. Juárez, near the Parque Central",
+          "lat": 17.5088,
+          "lng": -91.985
+        },
+        {
+          "name": "Outside the ADO bus station",
+          "lat": 17.5084,
+          "lng": -91.99017
+        },
+        {
+          "name": "El Panchán",
+          "lat": 17.49178,
+          "lng": -92.02493
+        },
+        {
+          "name": "Ruins main entrance",
+          "lat": 17.48627,
+          "lng": -92.04757
+        }
+      ],
+      "notes": "White vans with 'Ruinas' on the windscreen run down Av. Juárez and past the ADO station every few minutes from early morning to early evening - about 20 minutes to the ruins, and they'll stop at El Panchán on the way. Coming back, catch one outside the site museum.",
+      "reviewNotes": "Sally Sees (May 2026): fixed 25 MXN. Others: 20-40 MXN; every 10 min 6:00-18:00 (Frommer's) or 7:00-19:00. Return from outside the museum (lower part of the site) - not mapped as a separate stop.",
+      "sources": [
+        "https://sallysees.com/palenque-chiapas/",
+        "https://www.frommers.com/destinations/palenque/planning-a-trip/getting-around",
+        "https://www.nomadicbackpacker.com/visiting-palenque-mexico.html",
+        "https://www.indietraveller.co/palenque-travel-guide"
+      ]
+    },
+    {
+      "seedId": "palenque:estacion",
+      "name": "Palenque ⇄ Tren Maya station",
+      "origin": "Palenque ADO bus station",
+      "destination": "Palenque Tren Maya station",
+      "via": [
+        [17.5084, -91.99017],
+        [17.5333, -91.9793]
+      ],
+      "colour": "#8AC926",
+      "tags": [],
+      "stops": [
+        {
+          "name": "ADO bus station",
+          "lat": 17.5084,
+          "lng": -91.99017
+        },
+        {
+          "name": "Tren Maya station",
+          "lat": 17.5333,
+          "lng": -91.9793
+        }
+      ],
+      "notes": "Shuttle between the ADO station in town and the Tren Maya station, about 2 km north on the old airport. Much cheaper than the taxis waiting at the station.",
+      "reviewNotes": "Traveller report: 25 MXN per person; taxis quoted 200 MXN. The station also runs a shuttle to the centre - unclear if it's the same service. Timed to trains? unknown.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Palenque_railway_station_(Tren_Maya)",
+        "https://en.wikivoyage.org/wiki/Palenque"
+      ]
+    },
+    {
+      "seedId": "palenque:agua-azul",
+      "name": "Palenque ⇄ Misol-Ha & Agua Azul",
+      "origin": "Palenque (colectivo stand near the ADO station)",
+      "destination": "Agua Azul turn-off (Hwy 199)",
+      "via": [
+        [17.5084, -91.99017],
+        [17.39301, -91.98957],
+        [17.23523, -92.11347]
+      ],
+      "colour": "#1E88E5",
+      "tags": ["waterfall", "village"],
+      "stops": [
+        {
+          "name": "Colectivo stand near the ADO station",
+          "lat": 17.5084,
+          "lng": -91.99017
+        },
+        {
+          "name": "Misol-Ha turn-off (about 1 km walk to the falls)",
+          "lat": 17.39301,
+          "lng": -91.98957
+        },
+        {
+          "name": "Agua Azul turn-off (about 4 km down to the falls)",
+          "lat": 17.23523,
+          "lng": -92.11347
+        }
+      ],
+      "notes": "Colectivos along Highway 199 towards Ocosingo drop you at the turn-offs for Misol-Ha (a short walk to the falls) and Agua Azul (several km down a side road). Slow and winding - about 2 hours to Agua Azul. Many people take a tour instead.",
+      "reviewNotes": "One undated guide: ~USD 3, ~2 h, main colectivo station near ADO. Turn-off points computed as the nearest highway points to each falls (Misol-Ha ~1 km, Agua Azul ~3 km from the park centroid). Whether vans continue to Ocosingo unknown.",
+      "sources": [
+        "https://universal-traveller.com/palenque-to-misol-ha-mexico/"
+      ]
+    },
+    {
+      "seedId": "tren-maya:merida-palenque",
+      "name": "Tren Maya: Mérida ⇄ Palenque",
+      "origin": "Mérida-Teya station",
+      "destination": "Palenque station",
+      "railVia": ["Estación Teya-Mérida", "Estación Umán", "Estación Maxcanú", "Estación Calkiní", "Estación Hecelchakán", "Estación Tenabo", "Estación Campeche", "Estación Edzná", "Estación Carrillo Puerto", "Estación Escárcega", "Estación Candelaria", "Estación El Triunfo", "Estación Tenosique", "Estación Boca del Cerro", "Estación Palenque"],
+      "tags": ["ruins"],
+      "mode": "train",
+      "stopsOnly": true,
+      "speedKmh": 80,
+      "defaultWaitMin": 120,
+      "notes": "The long western line, via Campeche and Escárcega. Few trains a day - check the timetable in the Tren Maya app, where tickets are sold. Palenque station is about 2 km north of town: there's a shuttle to the ADO station.",
+      "reviewNotes": "Station order taken from OSM positions along the track. Timetable and journey time not in the data; defaultWaitMin 120 is a guess for a line with very few trains.",
+      "sources": [
+        "https://en.wikivoyage.org/wiki/Tren_Maya",
+        "https://en.wikipedia.org/wiki/Palenque_railway_station_(Tren_Maya)"
+      ]
+    },
+    {
+      "seedId": "ado:cancun-playa-tulum",
+      "name": "ADO: Cancún ⇄ Playa del Carmen ⇄ Tulum",
+      "origin": "Cancún ADO terminal",
+      "destination": "Tulum ADO",
+      "via": [
+        [21.16433, -86.82664],
+        [20.62281, -87.0752],
+        [20.21072, -87.4651]
+      ],
+      "tags": ["beach"],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 60,
+      "defaultWaitMin": 20,
+      "stops": [
+        {
+          "name": "Cancún ADO terminal",
+          "lat": 21.16433,
+          "lng": -86.82664
+        },
+        {
+          "name": "Playa del Carmen ADO Turística (5a Avenida)",
+          "lat": 20.62281,
+          "lng": -87.0752
+        },
+        {
+          "name": "Tulum ADO",
+          "lat": 20.21072,
+          "lng": -87.4651
+        }
+      ],
+      "notes": "ADO coaches up and down the coast all day - about an hour Cancún to Playa and another hour or so to Tulum. More comfortable than the colectivo vans but pricier, and they only stop at the terminals.",
+      "reviewNotes": "Frequent (Busbud lists many daily). Playa: local Cancún/Tulum runs mostly use the Turística terminal on 5a Av; long-distance coaches use Alterna - not confirmed per departure.",
+      "sources": [
+        "https://busbud.com/en/bus-company/ado-conecta",
+        "https://busbud.com/en-ca/bus-company/ado"
+      ]
+    },
+    {
+      "seedId": "ado:airport",
+      "name": "ADO Aeropuerto: Cancún airport ⇄ Cancún centro",
+      "origin": "Cancún airport (ADO, Terminal 2)",
+      "destination": "Cancún ADO terminal",
+      "via": [
+        [21.03987, -86.87299],
+        [21.16433, -86.82664]
+      ],
+      "tags": [],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 50,
+      "defaultWaitMin": 30,
+      "stops": [
+        {
+          "name": "Cancún airport (ADO, Terminal 2)",
+          "lat": 21.03987,
+          "lng": -86.87299
+        },
+        {
+          "name": "Cancún ADO terminal",
+          "lat": 21.16433,
+          "lng": -86.82664
+        }
+      ],
+      "notes": "ADO's airport coach to the Cancún ADO terminal downtown - the cheap way out of the airport.",
+      "reviewNotes": "Stops at several airport terminals; mapped at T2 only.",
+      "sources": [
+        "https://www.busbud.com/en-gb/bus-company/ado-aeropuerto"
+      ]
+    },
+    {
+      "seedId": "ado:airport-riviera",
+      "name": "ADO Aeropuerto: Cancún airport ⇄ Playa del Carmen ⇄ Tulum",
+      "origin": "Cancún airport (ADO, Terminal 2)",
+      "destination": "Tulum ADO",
+      "via": [
+        [21.03987, -86.87299],
+        [20.62281, -87.0752],
+        [20.21072, -87.4651]
+      ],
+      "tags": ["beach"],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 65,
+      "defaultWaitMin": 45,
+      "stops": [
+        {
+          "name": "Cancún airport (ADO, Terminal 2)",
+          "lat": 21.03987,
+          "lng": -86.87299
+        },
+        {
+          "name": "Playa del Carmen ADO Turística (5a Avenida)",
+          "lat": 20.62281,
+          "lng": -87.0752
+        },
+        {
+          "name": "Tulum ADO",
+          "lat": 20.21072,
+          "lng": -87.4651
+        }
+      ],
+      "notes": "ADO coaches straight from the airport down to Playa del Carmen and Tulum, no need to go into Cancún.",
+      "reviewNotes": "Stops at several airport terminals; mapped at T2 only. Frequency to Tulum lower than to Playa.",
+      "sources": [
+        "https://www.busbud.com/en-gb/bus-company/ado-aeropuerto"
+      ]
+    },
+    {
+      "seedId": "ado:cancun-chetumal",
+      "name": "ADO: Cancún ⇄ Tulum ⇄ Bacalar ⇄ Chetumal",
+      "origin": "Cancún ADO terminal",
+      "destination": "Chetumal ADO terminal",
+      "via": [
+        [21.16433, -86.82664],
+        [20.62952, -87.07446],
+        [20.21072, -87.4651],
+        [19.57822, -88.0468],
+        [18.69013, -88.39042],
+        [18.51862, -88.31341]
+      ],
+      "tags": [],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 70,
+      "defaultWaitMin": 60,
+      "stops": [
+        {
+          "name": "Cancún ADO terminal",
+          "lat": 21.16433,
+          "lng": -86.82664
+        },
+        {
+          "name": "Playa del Carmen ADO Alterna (Calle 12)",
+          "lat": 20.62952,
+          "lng": -87.07446
+        },
+        {
+          "name": "Tulum ADO",
+          "lat": 20.21072,
+          "lng": -87.4651
+        },
+        {
+          "name": "Felipe Carrillo Puerto bus station",
+          "lat": 19.57822,
+          "lng": -88.0468
+        },
+        {
+          "name": "Bacalar ADO",
+          "lat": 18.69013,
+          "lng": -88.39042
+        },
+        {
+          "name": "Chetumal ADO terminal",
+          "lat": 18.51862,
+          "lng": -88.31341
+        }
+      ],
+      "notes": "Down the coast and inland to the Bacalar lagoon and Chetumal on the Belize border. Tulum to Chetumal takes about 4 hours. Bacalar's terminal is on the highway, a short taxi from the lagoon.",
+      "reviewNotes": "Tulum-Chetumal ~3h50, about hourly (Rome2rio); Cancún-Bacalar ~5h25, 350-480 MXN. Not every departure stops at all of these.",
+      "sources": [
+        "https://www.rome2rio.com/s/Terminal-de-Autobuses-ADO-Tulum/Chetumal",
+        "https://www.mexicotravelandleisure.com/blog/cancun-to-bacalar/",
+        "https://www.rome2rio.com/s/Terminal-de-Autobuses-ADO-Tulum/Bacalar"
+      ]
+    },
+    {
+      "seedId": "ado:cancun-palenque",
+      "name": "ADO: Cancún ⇄ Tulum ⇄ Palenque",
+      "origin": "Cancún ADO terminal",
+      "destination": "Palenque ADO",
+      "via": [
+        [21.16433, -86.82664],
+        [20.62952, -87.07446],
+        [20.21072, -87.4651],
+        [18.60934, -90.74496],
+        [17.5084, -91.99017]
+      ],
+      "tags": [],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 70,
+      "defaultWaitMin": 300,
+      "stops": [
+        {
+          "name": "Cancún ADO terminal",
+          "lat": 21.16433,
+          "lng": -86.82664
+        },
+        {
+          "name": "Playa del Carmen ADO Alterna (Calle 12)",
+          "lat": 20.62952,
+          "lng": -87.07446
+        },
+        {
+          "name": "Tulum ADO",
+          "lat": 20.21072,
+          "lng": -87.4651
+        },
+        {
+          "name": "Escárcega ADO",
+          "lat": 18.60934,
+          "lng": -90.74496
+        },
+        {
+          "name": "Palenque ADO",
+          "lat": 17.5084,
+          "lng": -91.99017
+        }
+      ],
+      "notes": "The long haul to Palenque - about 12 hours from Tulum, only a couple of departures a day, mostly overnight. Some trips change at Escárcega.",
+      "reviewNotes": "Busbud: 2 a day Tulum-Palenque, ~12h25 avg, ADO/OCC/AU. Rome2rio shows Tulum-Escárcega (~7h10) + Escárcega-Palenque (~4h). Road between Tulum and Escárcega drawn by OSRM (shortest), not confirmed.",
+      "sources": [
+        "https://www.busbud.com/en-za/bus-tulum-palenque/r/d59fcx-9gnede",
+        "https://www.rome2rio.com/s/Tulum/Palenque"
+      ]
+    },
+    {
+      "seedId": "ado:merida-palenque",
+      "name": "ADO: Mérida ⇄ Campeche ⇄ Palenque",
+      "origin": "Mérida ADO Centro Histórico (Calle 69)",
+      "destination": "Palenque ADO",
+      "via": [
+        [20.96263, -89.63001],
+        [19.82339, -90.53214],
+        [18.60934, -90.74496],
+        [17.5084, -91.99017]
+      ],
+      "tags": [],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 70,
+      "defaultWaitMin": 240,
+      "stops": [
+        {
+          "name": "Mérida ADO Centro Histórico (Calle 69)",
+          "lat": 20.96263,
+          "lng": -89.63001
+        },
+        {
+          "name": "Campeche ADO",
+          "lat": 19.82339,
+          "lng": -90.53214
+        },
+        {
+          "name": "Escárcega ADO",
+          "lat": 18.60934,
+          "lng": -90.74496
+        },
+        {
+          "name": "Palenque ADO",
+          "lat": 17.5084,
+          "lng": -91.99017
+        }
+      ],
+      "notes": "Mérida to Palenque via the walled city of Campeche - a long day or an overnight ride, only a few departures a day.",
+      "reviewNotes": "Route and stops assumed from the road network (Mérida-Campeche-Escárcega-Palenque); departures and times not confirmed by a source.",
+      "sources": [
+        "https://www.rome2rio.com/s/Palenque/Merida"
+      ]
+    },
+    {
+      "seedId": "ado:palenque-sancristobal",
+      "name": "ADO / OCC: Palenque ⇄ San Cristóbal",
+      "origin": "Palenque ADO",
+      "destination": "San Cristóbal ADO / OCC",
+      "via": [
+        [17.5084, -91.99017],
+        [16.7298, -92.63665]
+      ],
+      "tags": [],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 40,
+      "defaultWaitMin": 300,
+      "stops": [
+        {
+          "name": "Palenque ADO",
+          "lat": 17.5084,
+          "lng": -91.99017
+        },
+        {
+          "name": "San Cristóbal ADO / OCC",
+          "lat": 16.7298,
+          "lng": -92.63665
+        }
+      ],
+      "notes": "Into the Chiapas highlands - 8 to 9 hours of mountain road, about two departures a day.",
+      "reviewNotes": "Aggregators: ADO ~8-9h, ~2 a day. Not confirmed whether it goes via Ocosingo (drawn that way, shortest road) or the long way via Villahermosa/Tuxtla, which would explain the long duration.",
+      "sources": [
+        "https://www.checkmybus.com/palenque-cs/san-cristobal-de-las-casas-cs",
+        "https://www.rome2rio.com/s/Comit%C3%A1n/Palenque",
+        "https://www.mexicotravelandleisure.com/blog/palenque-to-san-cristobal/"
+      ]
+    },
+    {
+      "seedId": "ado:cancun-chiquila",
+      "name": "ADO: Cancún ⇄ Chiquilá (Holbox ferry)",
+      "origin": "Cancún ADO terminal",
+      "destination": "Chiquilá (Holbox ferry)",
+      "via": [
+        [21.16433, -86.82664],
+        [21.42777, -87.33934]
+      ],
+      "tags": ["beach", "village"],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 70,
+      "defaultWaitMin": 120,
+      "stops": [
+        {
+          "name": "Cancún ADO terminal",
+          "lat": 21.16433,
+          "lng": -86.82664
+        },
+        {
+          "name": "Chiquilá (Holbox ferry)",
+          "lat": 21.42777,
+          "lng": -87.33934
+        }
+      ],
+      "notes": "The bus to the Holbox ferry - about 2½ hours, five a day. Ferries to the island leave Chiquilá roughly every half hour.",
+      "reviewNotes": "Rome2rio: 5 a day, ~2h35, 320-490 MXN. Ferry every ~30 min ~6:00-21:30 (2026 blog), seasonal.",
+      "sources": [
+        "https://www.rome2rio.com/s/Terminal-de-Autobuses-ADO-Canc%C3%BAn/Chiquil%C3%A1-Holbox",
+        "https://www.twowanderingsoles.com/blog/cancun-to-holbox-mexico"
+      ]
+    },
+    {
+      "seedId": "ado:merida-chichen-valladolid",
+      "name": "ADO: Mérida ⇄ Chichén Itzá ⇄ Valladolid",
+      "origin": "Mérida ADO Centro Histórico (Calle 69)",
+      "destination": "Valladolid ADO (Calle 46)",
+      "via": [
+        [20.96263, -89.63001],
+        [20.680084, -88.568254],
+        [20.69105, -88.20473]
+      ],
+      "tags": ["ruins"],
+      "mode": "bus",
+      "stopsOnly": true,
+      "speedKmh": 70,
+      "defaultWaitMin": 90,
+      "stops": [
+        {
+          "name": "Mérida ADO Centro Histórico (Calle 69)",
+          "lat": 20.96263,
+          "lng": -89.63001
+        },
+        {
+          "name": "Chichén Itzá (ADO stop on the highway by the entrance road)",
+          "lat": 20.680084,
+          "lng": -88.568254
+        },
+        {
+          "name": "Valladolid ADO (Calle 46)",
+          "lat": 20.69105,
+          "lng": -88.20473
+        }
+      ],
+      "notes": "ADO coaches that stop right at the Chichén Itzá entrance - about 50 minutes from Valladolid, a couple of hours from Mérida.",
+      "reviewNotes": "Busbud: Mérida-Chichén 5 a day (ADO, ADO Conecta); Valladolid-Chichén 2-8 a day, ~50 min. Stop at the ruins entrance from OSM ('Ado & Oriente Bus Stop').",
+      "sources": [
+        "https://busbud.com/en/bus-cancun-chichen-itza/r/d5f283-d59j8m",
+        "https://www.busbud.com/en-za/chichen-itza-bus-stop/s/159451"
+      ]
+    },
+    {
+      "seedId": "chetumal:bacalar",
+      "name": "Chetumal ⇄ Bacalar",
+      "origin": "Chetumal: Combis Bacalar stand",
+      "destination": "Bacalar: bus and taxi stand (Calle 7)",
+      "via": [
+        [18.5047, -88.2944],
+        [18.68507, -88.39539]
+      ],
+      "colour": "#00897B",
+      "tags": [],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Chetumal: Combis Bacalar stand",
+          "lat": 18.5047,
+          "lng": -88.2944
+        },
+        {
+          "name": "Bacalar: bus and taxi stand (Calle 7)",
+          "lat": 18.68507,
+          "lng": -88.39539
+        }
+      ],
+      "notes": "Combis between Chetumal and the Bacalar lagoon - about 40 minutes and far cheaper than the ADO.",
+      "reviewNotes": "Stand mapped in OpenStreetMap at both ends ('Combis Bacalar', 'Estación de Combis a Bacalar'; Bacalar 'Sitio de Taxis Bacalar Chetumal'). Fare not confirmed; buses from ~US$3.",
+      "sources": [
+        "https://www.bookaway.com/routes/mexico/chetumal-to-bacalar",
+        "https://busbud.com/en-ca/bus-bacalar-chetumal/r/d534k9-d531q7"
+      ]
+    },
+    {
+      "seedId": "chetumal:mahahual",
+      "name": "Chetumal ⇄ Mahahual",
+      "origin": "Chetumal: Combis a Carrillo y Mahahual stand",
+      "destination": "Mahahual: Colectivo Chetumal stand",
+      "via": [
+        [18.52153, -88.29177],
+        [18.71696, -87.70822]
+      ],
+      "colour": "#17BEBB",
+      "tags": ["beach", "village", "off_beaten_track"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Chetumal: Combis a Carrillo y Mahahual stand",
+          "lat": 18.52153,
+          "lng": -88.29177
+        },
+        {
+          "name": "Mahahual: Colectivo Chetumal stand",
+          "lat": 18.71696,
+          "lng": -87.70822
+        }
+      ],
+      "notes": "Combis to Mahahual, a laid-back fishing village on the Costa Maya with a reef right off the beach.",
+      "reviewNotes": "Stand mapped in OpenStreetMap at both ends. Fare, frequency and journey time not found online.",
+      "sources": []
+    },
+    {
+      "seedId": "chetumal:carrillo",
+      "name": "Chetumal ⇄ Felipe Carrillo Puerto",
+      "origin": "Chetumal: Combis a Carrillo y Mahahual stand",
+      "destination": "Felipe Carrillo Puerto bus station",
+      "via": [
+        [18.52153, -88.29177],
+        [18.69013, -88.39042],
+        [19.57822, -88.0468]
+      ],
+      "colour": "#8338EC",
+      "tags": ["village"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Chetumal: Combis a Carrillo y Mahahual stand",
+          "lat": 18.52153,
+          "lng": -88.29177
+        },
+        {
+          "name": "Bacalar (on the highway)",
+          "lat": 18.69013,
+          "lng": -88.39042
+        },
+        {
+          "name": "Felipe Carrillo Puerto bus station",
+          "lat": 19.57822,
+          "lng": -88.0468
+        }
+      ],
+      "notes": "Combis north up Highway 307 through Bacalar to Felipe Carrillo Puerto, the Maya heartland town between Bacalar and Tulum.",
+      "reviewNotes": "Stand mapped in OpenStreetMap in Chetumal ('Combis a Carrillo y Mahahual'). Whether they stop in Bacalar assumed (only road). Fare unknown.",
+      "sources": []
+    },
+    {
+      "seedId": "chetumal:tulum-playa",
+      "name": "Chetumal ⇄ Tulum ⇄ Playa del Carmen",
+      "origin": "Chetumal: Combis a Tulum y Playa del Carmen stand",
+      "destination": "Playa del Carmen centro (Calle 2 Norte)",
+      "via": [
+        [18.50482, -88.29745],
+        [18.69013, -88.39042],
+        [19.57822, -88.0468],
+        [20.21199, -87.46011],
+        [20.62606, -87.07893]
+      ],
+      "colour": "#E63946",
+      "tags": ["beach"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Chetumal: Combis a Tulum y Playa del Carmen stand",
+          "lat": 18.50482,
+          "lng": -88.29745
+        },
+        {
+          "name": "Bacalar (on the highway)",
+          "lat": 18.69013,
+          "lng": -88.39042
+        },
+        {
+          "name": "Felipe Carrillo Puerto",
+          "lat": 19.57822,
+          "lng": -88.0468
+        },
+        {
+          "name": "Tulum centro (Av. Tulum)",
+          "lat": 20.21199,
+          "lng": -87.46011
+        },
+        {
+          "name": "Playa del Carmen centro (Calle 2 Norte)",
+          "lat": 20.62606,
+          "lng": -87.07893
+        }
+      ],
+      "notes": "Long-distance combis up the whole southern coast - cheaper than the ADO, less comfortable, and they'll drop you anywhere on the highway.",
+      "reviewNotes": "Stand mapped in OpenStreetMap in Chetumal ('Combis a Tulum y Playa del Carmen'). Stops in Tulum and Playa placed at the town colectivo stands - not confirmed. Fare and timetable unknown.",
+      "sources": [],
+      "speedKmh": 65
+    },
+    {
+      "seedId": "chetumal:xpujil",
+      "name": "Chetumal ⇄ Xpujil (Calakmul)",
+      "origin": "Chetumal: Taxi Xpujil Calakmul Campeche stand",
+      "destination": "Xpujil: by the ADO",
+      "via": [
+        [18.50358, -88.29422],
+        [18.50838, -89.39473]
+      ],
+      "colour": "#C2185B",
+      "tags": ["ruins", "off_beaten_track"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Chetumal: Taxi Xpujil Calakmul Campeche stand",
+          "lat": 18.50358,
+          "lng": -88.29422
+        },
+        {
+          "name": "Xpujil: by the ADO",
+          "lat": 18.50838,
+          "lng": -89.39473
+        }
+      ],
+      "notes": "Shared taxis west to Xpujil, the base for the Becán and Calakmul ruins deep in the jungle. Calakmul itself is another 100+ km - you'll need a tour or a taxi from Xpujil.",
+      "reviewNotes": "Stand mapped in OpenStreetMap at both ends ('Taxi Xpujil Calakmul Campeche'; taxi ranks by the Xpujil ADO). Shared taxi - fare and frequency unknown.",
+      "sources": [],
+      "speedKmh": 70
+    },
+    {
+      "seedId": "valladolid:chichen",
+      "name": "Valladolid ⇄ Chichén Itzá ⇄ Pisté",
+      "origin": "Valladolid: Colectivo a Chichén Itzá (Calle 39)",
+      "destination": "Pisté: Colectivos para Valladolid",
+      "via": [
+        [20.69087, -88.20559],
+        [20.68261, -88.57313],
+        [20.69782, -88.5877]
+      ],
+      "colour": "#E0A100",
+      "tags": ["ruins"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Valladolid: Colectivo a Chichén Itzá (Calle 39)",
+          "lat": 20.69087,
+          "lng": -88.20559
+        },
+        {
+          "name": "Chichén Itzá: colectivo stop at the entrance",
+          "lat": 20.68261,
+          "lng": -88.57313
+        },
+        {
+          "name": "Pisté: Colectivos para Valladolid",
+          "lat": 20.69782,
+          "lng": -88.5877
+        }
+      ],
+      "notes": "Vans leave Calle 39 by the ADO when they fill up - about 45 minutes to the Chichén Itzá entrance, then on to Pisté. The last one back from Chichén leaves around 4:30 pm.",
+      "reviewNotes": "Stand mapped in OpenStreetMap at all three ('Colectivo hacia Chichen Itzá', 'Colectivo hacia Valladolid', 'Colectivos para Valladolid'). Guides: ~40 MXN (2026 guide 35-50), every ~30 min from ~7:00, last return ~16:30, fewer on Sundays. Calle 39 between 44-46 or 46-48 per source.",
+      "sources": [
+        "https://www.storiesbysoumya.com/from-valladolid-to-chichen-itza/",
+        "https://www.mexicotravelandleisure.com/blog/valladolid-to-chichen-itza/",
+        "https://roamandthrive.com/valladolid-to-chichen-itza-5-ways-to-get-to-the-world-wonder"
+      ]
+    },
+    {
+      "seedId": "valladolid:dzitnup",
+      "name": "Valladolid ⇄ Cenotes X-Kekén & Samulá",
+      "origin": "Valladolid: Colectivos a cenotes X-Kekén y Samulá",
+      "destination": "Cenotes X-Kekén & Samulá (Dzitnup)",
+      "via": [
+        [20.69025, -88.2036],
+        [20.66261, -88.24506]
+      ],
+      "colour": "#1E88E5",
+      "tags": ["cenote"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Valladolid: Colectivos a cenotes X-Kekén y Samulá",
+          "lat": 20.69025,
+          "lng": -88.2036
+        },
+        {
+          "name": "Cenotes X-Kekén & Samulá (Dzitnup)",
+          "lat": 20.66261,
+          "lng": -88.24506
+        }
+      ],
+      "notes": "Shared taxis from the centre to the two cave cenotes at Dzitnup, about 15 minutes away - X-Kekén and Samulá are right next to each other.",
+      "reviewNotes": "Stand mapped in OpenStreetMap in Valladolid ('Colectivos a cenotes X-Kekén y Samulá', 'Collectivos Taxistas cenotes Xkeken y Samula'). Fare unknown.",
+      "sources": []
+    },
+    {
+      "seedId": "valladolid:ek-balam",
+      "name": "Valladolid ⇄ Ek Balam",
+      "origin": "Valladolid: Taxi a Ek Balam stand",
+      "destination": "Ek Balam ruins (ticket office)",
+      "via": [
+        [20.69186, -88.20336],
+        [20.8882, -88.13515]
+      ],
+      "colour": "#2BA84A",
+      "tags": ["ruins", "off_beaten_track"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Valladolid: Taxi a Ek Balam stand",
+          "lat": 20.69186,
+          "lng": -88.20336
+        },
+        {
+          "name": "Ek Balam ruins (ticket office)",
+          "lat": 20.8882,
+          "lng": -88.13515
+        }
+      ],
+      "notes": "Shared taxis to Ek Balam - smaller and quieter than Chichén Itzá, and you can still climb the main pyramid. About 30 minutes.",
+      "reviewNotes": "Stand mapped in OpenStreetMap in Valladolid ('Taxi a Ek Balam'; also 'Taxi Cenote Sac Aua, Arqueologica EkBalam, Hunuku'). Fare unknown; may need to wait for it to fill.",
+      "sources": [],
+      "speedKmh": 50
+    },
+    {
+      "seedId": "valladolid:tulum",
+      "name": "Valladolid ⇄ Cobá ⇄ Tulum",
+      "origin": "Valladolid: Terminal Foránea (colectivos to the coast)",
+      "destination": "Tulum centro (Av. Tulum)",
+      "via": [
+        [20.68942, -88.20031],
+        [20.49593, -87.73476],
+        [20.21199, -87.46011]
+      ],
+      "colour": "#FF5DA2",
+      "tags": ["ruins"],
+      "mode": "colectivo",
+      "stops": [
+        {
+          "name": "Valladolid: Terminal Foránea (colectivos to the coast)",
+          "lat": 20.68942,
+          "lng": -88.20031
+        },
+        {
+          "name": "Cobá village",
+          "lat": 20.49593,
+          "lng": -87.73476
+        },
+        {
+          "name": "Tulum centro (Av. Tulum)",
+          "lat": 20.21199,
+          "lng": -87.46011
+        }
+      ],
+      "notes": "Colectivos from Valladolid's Terminal Foránea down to the coast, passing Cobá on the way to Tulum - a handy way to see Cobá without backtracking.",
+      "reviewNotes": "Stand mapped in OpenStreetMap in Valladolid ('Terminal Foránea Valladolid (Cancún, Playa del Carmen, Tulum, Felipe Carrillo Puerto)'). Route via Cobá assumed (the direct road); whether they stop in Cobá village not confirmed. Fare unknown.",
+      "sources": [],
+      "speedKmh": 60
+    },
+    {
+      "seedId": "sancris:chamula",
+      "name": "San Cristóbal ⇄ San Juan Chamula",
+      "origin": "San Cristóbal: Colectivo San Juan Chamula stand (by the market)",
+      "destination": "San Juan Chamula centre",
+      "via": [
+        [16.74442, -92.63934],
+        [16.78726, -92.69023]
+      ],
+      "colour": "#E63946",
+      "tags": ["village", "market"],
+      "stops": [
+        {
+          "name": "San Cristóbal: Colectivo San Juan Chamula stand (by the market)",
+          "lat": 16.74442,
+          "lng": -92.63934
+        },
+        {
+          "name": "San Juan Chamula centre",
+          "lat": 16.78726,
+          "lng": -92.69023
+        }
+      ],
+      "notes": "Vans up to the Tzotzil town of San Juan Chamula, about 20 minutes. Sunday market day is the big one. Photos inside the church are strictly forbidden - ask before photographing people anywhere.",
+      "reviewNotes": "Stand mapped in OpenStreetMap ('Collectivo San Juan Chamula'). Fare not found online (tours dominate search results).",
+      "sources": []
+    },
+    {
+      "seedId": "sancris:zinacantan",
+      "name": "San Cristóbal ⇄ Zinacantán",
+      "origin": "San Cristóbal: Colectivos y taxis para Zinacantán (by the market)",
+      "destination": "Zinacantán: Iglesia de San Lorenzo",
+      "via": [
+        [16.74472, -92.63596],
+        [16.76015, -92.72244]
+      ],
+      "colour": "#8338EC",
+      "tags": ["village", "market"],
+      "stops": [
+        {
+          "name": "San Cristóbal: Colectivos y taxis para Zinacantán (by the market)",
+          "lat": 16.74472,
+          "lng": -92.63596
+        },
+        {
+          "name": "Zinacantán: Iglesia de San Lorenzo",
+          "lat": 16.76015,
+          "lng": -92.72244
+        }
+      ],
+      "notes": "Colectivos to Zinacantán, the flower-growing Tzotzil village about 10 km west - known for its embroidered textiles, often woven at home workshops you can visit.",
+      "reviewNotes": "Stand mapped in OpenStreetMap ('Colectivos y taxis para Zinacantan', 'Bus Terminal a Zinacantan'). Fare unknown.",
+      "sources": []
+    },
+    {
+      "seedId": "sancris:arcotete",
+      "name": "San Cristóbal ⇄ El Arcotete",
+      "origin": "San Cristóbal: Colectivo al Arcotete (Calle Nicolás Ruiz)",
+      "destination": "Parque Ecoturístico El Arcotete",
+      "via": [
+        [16.73879, -92.62652],
+        [16.72572, -92.58487]
+      ],
+      "colour": "#2BA84A",
+      "tags": ["off_beaten_track"],
+      "stops": [
+        {
+          "name": "San Cristóbal: Colectivo al Arcotete (Calle Nicolás Ruiz)",
+          "lat": 16.73879,
+          "lng": -92.62652
+        },
+        {
+          "name": "Parque Ecoturístico El Arcotete",
+          "lat": 16.72572,
+          "lng": -92.58487
+        }
+      ],
+      "notes": "Colectivos out to El Arcotete, a natural limestone arch over a river in the pine forest east of town. Ask the driver to make sure the van goes all the way to the park.",
+      "reviewNotes": "Stand mapped in OpenStreetMap ('Colectivo al Arcotete'; also 'Colectivo para Arcotete' near the market). Traveller report: ~15 MXN (unverified, date unknown). Park entry 30-85 MXN.",
+      "sources": [
+        "https://www.zonaturistica.com/que-hacer-en/chiapas/san-cristobal-de-las-casas/grutas-de-rancho-nuevo"
+      ]
+    },
+    {
+      "seedId": "sancris:grutas",
+      "name": "San Cristóbal ⇄ Grutas de Rancho Nuevo",
+      "origin": "San Cristóbal: Colectivo Grutas Rancho Nuevo stand (by the bus terminals)",
+      "destination": "Grutas de Rancho Nuevo (on the Pan-American highway)",
+      "via": [
+        [16.72869, -92.6363],
+        [16.67426, -92.58282]
+      ],
+      "colour": "#F4801F",
+      "tags": ["off_beaten_track"],
+      "stops": [
+        {
+          "name": "San Cristóbal: Colectivo Grutas Rancho Nuevo stand (by the bus terminals)",
+          "lat": 16.72869,
+          "lng": -92.6363
+        },
+        {
+          "name": "Grutas de Rancho Nuevo (on the Pan-American highway)",
+          "lat": 16.67426,
+          "lng": -92.58282
+        }
+      ],
+      "notes": "Colectivos down the Pan-American highway to the Rancho Nuevo caves, about 10 km south-east of town.",
+      "reviewNotes": "Stand mapped in OpenStreetMap ('Colectivo Grutas nuevo rancho'). Fare unknown. Whether vans drop at the cave entrance or the highway turn-off not confirmed.",
+      "sources": [
+        "https://www.mexicodesconocido.com.mx/escapadas/asomate-a-las-grutas-de-rancho-nuevo"
+      ]
+    },
+    {
+      "seedId": "sancris:comitan",
+      "name": "San Cristóbal ⇄ Comitán",
+      "origin": "San Cristóbal: Colectivo station to Comitán (by the bus terminals)",
+      "destination": "Comitán centre",
+      "via": [
+        [16.72907, -92.63679],
+        [16.25236, -92.13542]
+      ],
+      "colour": "#1E88E5",
+      "tags": ["village"],
+      "stops": [
+        {
+          "name": "San Cristóbal: Colectivo station to Comitán (by the bus terminals)",
+          "lat": 16.72907,
+          "lng": -92.63679
+        },
+        {
+          "name": "Comitán centre",
+          "lat": 16.25236,
+          "lng": -92.13542
+        }
+      ],
+      "notes": "Colectivos south along the Pan-American highway to Comitán, the jumping-off point for the Lagos de Montebello lakes and El Chiflón waterfalls. You can wave them down for the Rancho Nuevo caves on the way.",
+      "reviewNotes": "Stand mapped in OpenStreetMap ('Collectivo station to Comitán'). Fare and frequency unknown. Montebello / El Chiflón need a second colectivo from Comitán - not mapped yet.",
+      "sources": [],
+      "speedKmh": 55
+    },
+    {
+      "seedId": "sancris:ocosingo",
+      "name": "San Cristóbal ⇄ Ocosingo (Toniná)",
+      "origin": "San Cristóbal: Taxi a Ocosingo stand (by the bus terminals)",
+      "destination": "Ocosingo centre",
+      "via": [
+        [16.72958, -92.63679],
+        [16.9057, -92.09278]
+      ],
+      "colour": "#C2185B",
+      "tags": ["ruins", "off_beaten_track"],
+      "stops": [
+        {
+          "name": "San Cristóbal: Taxi a Ocosingo stand (by the bus terminals)",
+          "lat": 16.72958,
+          "lng": -92.63679
+        },
+        {
+          "name": "Ocosingo centre",
+          "lat": 16.9057,
+          "lng": -92.09278
+        }
+      ],
+      "notes": "Shared taxis over the mountains to Ocosingo, about 2½ hours. The steep, little-visited Toniná ruins are 14 km further - take a local colectivo or taxi from Ocosingo.",
+      "reviewNotes": "Stand mapped in OpenStreetMap ('Taxi a Ocosingo'). Shared taxi - fare unknown. Toniná onward leg not mapped.",
+      "sources": [],
+      "speedKmh": 40
+    }
+  ]
+}

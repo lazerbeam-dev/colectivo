@@ -1,121 +1,135 @@
 import Vuex from 'vuex'
 import axios from 'axios'
-import { toRaw } from 'vue';
 
-export default new Vuex.Store({
-  state: {
-    routes: ["yo "],
+// Route-editing state holds plain [lat, lng] arrays only; the Leaflet markers
+// themselves live in HomeView (map objects don't belong in reactive state).
+function freshState() {
+  return {
+    routes: [],
     userMode: "view",
-    mapLocal: null,
     localServer: false,
     serverUrl: null,
     signedInUser: null,
+    advisories: [], // safety notes: published ones, plus pending/lapsed ones for admins
+    suggestions: [], // pending rider suggestions: your own, or everyone's for admins
+    me: null,        // { points, contributions } for the signed-in rider
     startLocation: null,
     endLocation: null,
-    waypoints: [],
     waypointLocations: [],
-    directions: null,
+    directions: null, // { points: [[lat, lng], ...] } from the router
     addingReturnDirections: false,
-  },
+  }
+}
+
+const store = new Vuex.Store({
+  state: freshState(),
   getters: {
-    createGuid(state) {  
-      function _p8(s) {  
-         let p = (Math.random().toString(16)+"000000000").substring(2,8);  
-         return s ? "-" + p.substring(0,4) + "-" + p.substring(4,4) : p ;  
-      }  
-      return _p8() + _p8(true) + _p8(true) + _p8();  
-   }
-    
+    createGuid() {
+      function _p8(s) {
+        let p = (Math.random().toString(16) + "000000000").substring(2, 8);
+        return s ? "-" + p.substring(0, 4) + "-" + p.substring(4, 4) : p;
+      }
+      return _p8() + _p8(true) + _p8(true) + _p8();
+    }
   },
   mutations: {
-    setDirections(state, newDirections){
-      this.state.directions = newDirections
+    setDirections(state, newDirections) {
+      state.directions = newDirections
     },
-    setStartLocation(state, newStart){
-      this.state.startLocation = newStart
+    setStartLocation(state, latlng) {
+      state.startLocation = latlng
     },
-    addWaypointLocation(state, newPoint){
-      this.state.waypoints.push(newPoint);
-      this.state.waypointLocations.push(toRaw(newPoint).position);
+    setEndLocation(state, latlng) {
+      state.endLocation = latlng
     },
-    setWaypointLocation(state, {waypointIndex, ltlng}){
-      this.state.waypointLocations[waypointIndex] = [ltlng.lat, ltlng.lng]
-      //raw.position = newWaypoint;
+    insertWaypoint(state, { index, latlng }) {
+      state.waypointLocations.splice(index, 0, latlng)
     },
-    setEndLocation(state, newEnd){
-      this.state.endLocation = newEnd
+    setWaypointLocation(state, { index, latlng }) {
+      state.waypointLocations[index] = latlng
     },
     removeWaypointAtIndex(state, i) {
-      console.log()
-      const raw = toRaw(this.state.waypoints[i])
-      raw.setMap(null)
-      this.state.waypoints.splice(i, 1)
-      this.state.waypointLocations.splice(i, 1)
+      state.waypointLocations.splice(i, 1)
     },
-    setRoutes(state, newRoutes){
-      this.state.routes = newRoutes
-      console.log(newRoutes)
+    clearDirections(state) {
+      state.startLocation = null
+      state.endLocation = null
+      state.waypointLocations = []
+      state.directions = null
     },
-    setAddingReturn(state, addingReturn){
-      this.state.addingReturnDirections = addingReturn;
+    setRoutes(state, newRoutes) {
+      state.routes = newRoutes
     },
-    setMapLocal(state, mapLocal){
-      this.state.mapLocal = mapLocal
+    setAddingReturn(state, addingReturn) {
+      state.addingReturnDirections = addingReturn;
     },
-    setLocalServer(state, isLocalServer){
-      this.state.localServer = isLocalServer
-      if(isLocalServer){
-        this.state.serverUrl = 'http://localhost:8000'
-      }
-      else{
-        this.state.serverUrl = 'https://www.rutascolectivos.info'
-      }
+    setLocalServer(state, isLocalServer) {
+      state.localServer = isLocalServer
+      state.serverUrl = isLocalServer ? 'http://localhost:8000' : (process.env.VUE_APP_API_URL || 'https://api.lasrutas.app')
     },
-    setSignedInUser(state, user){
-      this.state.signedInUser = user
-      if(user.token != null){
+    setSignedInUser(state, user) {
+      state.signedInUser = user
+      if (user.token != null) {
         localStorage.setItem("loginToken", JSON.stringify(user.token));
+        // every request after sign-in proves who it's from
+        axios.defaults.headers.common.Authorization = `Bearer ${user.token}`
       }
     },
-    signOutUser(state){
-      this.state.signedInUser = null
+    signOutUser(state) {
+      state.signedInUser = null
+      state.suggestions = []
+      state.me = null
       localStorage.setItem("loginToken", null)
+      delete axios.defaults.headers.common.Authorization
+    },
+    setAdvisories(state, list) {
+      state.advisories = list
+    },
+    setSuggestions(state, list) {
+      state.suggestions = list
+    },
+    setMe(state, me) {
+      state.me = me
     }
   },
   actions: {
-    getRoutesFromServer(){
-      axios(this.state.serverUrl + "/getRoutes", {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json', 'encoding': 'utf-8', 'Access-Control-Allow-Origin': '*' }
-      }).then(response => {
-        console.log(response.data)
-        this.commit("setRoutes", response.data)
-      })
-    },
-    initialiseStore(){
-      this.replaceState({
-        routes: ["yo "],
-        userMode: "view",
-        mapLocal: null,
-        localServer: false,
-        serverUrl: null,
-        signedInUser: null,
-        startLocation: null,
-        endLocation: null,
-        waypoints: [],
-        waypointLocations: [],
-        directions: null,
-        addingReturnDirections: false,
-      })
-      if (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === ""){
-        this.commit("setLocalServer", true)
-      }
-      else{
-        this.commit("setLocalServer", false)
+    async loadContributions({ state, commit }) {
+      if (!state.signedInUser) return
+      try {
+        const [s, me] = await Promise.all([
+          axios.get(state.serverUrl + '/suggestions'),
+          axios.get(state.serverUrl + '/me'),
+        ])
+        commit('setSuggestions', s.data)
+        commit('setMe', me.data)
+      } catch (e) {
+        console.log('could not load contributions', e.message)
       }
     },
-    
+    async loadAdvisories({ state, commit }) {
+      try {
+        const res = await axios.get(state.serverUrl + '/advisories')
+        commit('setAdvisories', res.data)
+      } catch (e) {
+        console.log('could not load safety notes', e.message)
+      }
+    },
+    initialiseStore({ commit }) {
+      this.replaceState(freshState())
+      const h = location.hostname
+      commit("setLocalServer", h === "localhost" || h === "127.0.0.1" || h === "")
+    },
   },
-  modules: {
+})
+
+// Signed in but the server says otherwise (token expired): sign out locally
+// and let the app ask the user to sign in again.
+axios.interceptors.response.use(r => r, error => {
+  if (error.response?.status === 401 && store.state.signedInUser) {
+    store.commit('signOutUser')
+    window.dispatchEvent(new Event('session-expired'))
   }
-});
+  return Promise.reject(error)
+})
+
+export default store

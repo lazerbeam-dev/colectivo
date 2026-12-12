@@ -1,0 +1,12 @@
+node_modules
+dist
+deploy
+android
+ios
+resources
+data/users.json
+data/suggestions.json
+data/points.json
+data/advisories.json
+data/.cache
+.env

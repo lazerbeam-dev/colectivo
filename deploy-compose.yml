@@ -1,0 +1,13 @@
+# Runs on the server at /opt/lasrutas (copied there as compose.yml).
+# The API listens on localhost only; Caddy serves it as https://api.lasrutas.app
+services:
+  api:
+    build: ./app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CORS_ORIGINS: https://lasrutas.pages.dev
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/data

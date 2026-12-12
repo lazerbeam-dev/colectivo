@@ -25,3 +25,20 @@ android/capacitor-cordova-android-plugins/build.gradle
 android/capacitor-cordova-android-plugins/cordova.variables.gradle
 android/capacitor-cordova-android-plugins/src/main/AndroidManifest.xml
 android/capacitor-cordova-android-plugins/src/main/res/.gitkeep
+
+# local file-store data (routes.json is seed data and is committed)
+data/users.json
+data/gpsRoutes.json
+data/*.tmp
+data/.cache/
+data/advisories.json
+data/suggestions.json
+data/points.json
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+deploy
+.wrangler
