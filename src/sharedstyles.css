@@ -710,25 +710,34 @@ h2 {
     padding: 30px;
   }
 
+  /* modals: a full-screen sheet that scrolls, with the close button in reach */
   .modal {
-    height: 100vh;
-    min-width: 100vh;
-    transform: translate(0%, 0);
-    display:flex;
-    justify-content: space-around;
-    align-items:center;
-    flex-direction: column;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: fixed;
+    inset: 0;
+    transform: none;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    padding: 48px 20px 24px;
+    justify-content: flex-start;
+    align-items: stretch;
+    overflow-y: auto;
+    z-index: 1300;
+  }
+  .modal input,
+  .modal .form-control {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  .modal .closeButton {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    width: 28px;
+    height: 28px;
   }
 
-  p {
-    font-size: 22px;
-  }
-
-  label {
-    font-size: 18px;
-  }
 }

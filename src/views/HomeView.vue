@@ -994,3 +994,79 @@ button.menuItem:hover {
   border-radius: 3px;
 }
 </style>
+
+<style>
+/* ---------- phones: one compact toolbar floating over the map ---------- */
+@media only screen and (max-width: 600px) {
+  #floating-panel {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    padding: 6px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    line-height: normal;
+    transform: none !important; /* no dragging the toolbar about on a phone */
+  }
+  #logoImage,
+  #floating-panel .minimize {
+    display: none !important;
+  }
+  #allDashboardContent,
+  #minimizableContent {
+    display: block;
+    width: 100%;
+  }
+  #dashboardContent {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  #searchFunction {
+    width: 100%;
+  }
+  #searchFunction .placeSearch {
+    flex: 1;
+    min-width: 0;
+  }
+  #goToLocationInput {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 8px;
+    font-size: 16px; /* 16px stops iPhones zooming in on focus */
+  }
+  #goToLocationButton {
+    margin: 0 0 0 6px;
+  }
+  #dashboardButtons {
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    width: 100%;
+  }
+  #dashboardButtons .functionalButton {
+    margin: 0;
+    height: 38px;
+    min-width: 44px;
+  }
+  .planInput {
+    font-size: 16px;
+  }
+  /* menus open full width under the toolbar instead of off the screen edge */
+  .filterCluster,
+  .menuCluster {
+    position: static;
+  }
+  .toolbarMenu {
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    max-height: 65vh;
+    overflow-y: auto;
+  }
+}
+</style>
