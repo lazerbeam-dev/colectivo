@@ -189,7 +189,7 @@
 
     <!-- several routes share the street that was tapped -->
     <div v-if="chooser" class="sheet chooser">
-      <button class="sheetClose" @click="chooser = null" aria-label="close">×</button>
+      <button class="sheetClose" @click="closeChooser()" aria-label="close">×</button>
       <p class="chooserTitle">{{ $t('which_route') }}</p>
       <button v-for="r in chooser" :key="r._id" class="chooserItem" @click="chooseRoute(r)">
         <span class="swatch" :style="{ background: r.colour }"></span>
@@ -289,7 +289,8 @@ export default {
 
     this.routeMap = new RouteMap(this.$refs.mapEl, {
       onSelect: route => this.showRoute(route),
-      onChoose: routes => { this.chooser = routes },
+      // the list sits where the route panel does, so swap the panel out for it
+      onChoose: routes => { this.$refs.routeViewPanel.hide(); this.chooser = routes },
       onClear: () => { this.$refs.routeViewPanel.hide(); this.chooser = null },
       onMapClick: latlng => this.onEditClick(latlng),
     })
@@ -467,6 +468,11 @@ export default {
       this.chooser = null
       this.routeEditing = route
       this.$refs.routeViewPanel.populateInfo(route)
+    },
+    closeChooser() {
+      this.chooser = null
+      // back to the route that was open before the tap, if any
+      if (this.routeMap.selected) this.$refs.routeViewPanel.populateInfo(this.routeMap.selected.route)
     },
     chooseRoute(route) {
       this.chooser = null

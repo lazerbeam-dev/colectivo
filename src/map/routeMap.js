@@ -229,13 +229,15 @@ export default class RouteMap {
   tap(latlng) {
     if (this.planning) return // route taps are off while using directions
     const p = this.map.latLngToLayerPoint(latlng)
-    const near = this.entries.filter(e => e.visible && e.lines.some(line => {
+    let near = this.entries.filter(e => e.visible && e.lines.some(line => {
       const pts = line.getLatLngs().map(ll => this.map.latLngToLayerPoint(ll))
       for (let i = 0; i < pts.length - 1; i++) {
         if (L.LineUtil.pointToSegmentDistance(p, pts[i], pts[i + 1]) <= TAP_PX) return true
       }
       return false
     }))
+    // with a route open, a tap where it overlaps others means "show me the other one"
+    if (this.selected && near.length > 1) near = near.filter(e => e !== this.selected)
     // switching between routes on screen shouldn't throw the map somewhere else
     // (so two routes can be compared); only re-fit if the new one runs off screen
     const fit = r => !this.map.getBounds().contains(L.featureGroup(this.entries.find(e => e.route === r).lines).getBounds())
